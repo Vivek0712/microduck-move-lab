@@ -29,12 +29,14 @@ Ask each move for the forward speed in its recipe (`command`). Wide walk was tes
 
 Rewired knee and Trusted hip are only for a duck with exactly that fault. On a healthy duck they would cause it. The Limbo walk brushes its head on the floor.
 
+Limbo walk, High step, Wide walk and Groove walk were also taught to the simulated duck in [Quack](https://github.com/cagataycali/quack-the-microduck)'s dashboard. Each stayed up in one 8-second rehearsal. That uses the same physics, so it says nothing about a real duck.
+
 Try the moves in a browser: [microduck.sparrowdecider.com](https://microduck.sparrowdecider.com)
 
 ## Credits
 
 - Idea: Cho, Kim, Lee and Han, [Large Language Models Can Edit Robot Policies in Weight Space](https://arxiv.org/abs/2612.14417), 2026
-- First walk and physics: [cagataycali](https://github.com/cagataycali), microduck-walk and [Quack](https://github.com/cagataycali/quack-the-microduck)
+- First walk, physics and the dashboard we tried the moves in: [cagataycali](https://github.com/cagataycali), microduck-walk and [Quack](https://github.com/cagataycali/quack-the-microduck)
 - Robot: [MicroDuck](https://github.com/pollen-robotics/microduck) by Pollen Robotics
 
 A separate project, not endorsed by any of them.

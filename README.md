@@ -53,6 +53,30 @@ export QUACK_REPO=$PWD/.quack
 
 The result has the usual MicroDuck shape (65 inputs, 15 outputs, memory in and out), so it loads wherever microduck-walk v7 does. Read "On a real duck" on the site before you try one, and never load Rewired knee or Trusted hip on a healthy duck: they would cause the fault they are made for.
 
+## Tested in Quack's dashboard
+
+![Limbo walk, High step, Wide walk and Groove walk running from the Teach panel of Quack's dashboard](docs/img/quack-teach.jpg)
+
+[Quack](https://github.com/cagataycali/quack-the-microduck) by [cagataycali](https://github.com/cagataycali) is the open source app for MicroDuck. Its Teach panel rehearses a policy in simulation before a duck learns it. We taught its simulated duck the four moves made for a healthy duck, and each played from its button:
+
+| Move | Quack's rehearsal, one 8-second run |
+|---|---|
+| Limbo walk | stayed up, 1.73 m |
+| High step | stayed up, 2.12 m |
+| Groove walk | stayed up, 1.33 m |
+| Wide walk | stayed up, 0.89 m |
+
+This shows that the files load and run in Quack. It uses the same physics as our own tests, on a flat floor, so it is not evidence about a real duck.
+
+To repeat it, install Quack once with `make setup` in its folder (it needs Node.js 24 and Make). Then, from this folder:
+
+```sh
+export QUACK_REPO=/path/to/quack-the-microduck
+"$QUACK_REPO/.venv/bin/python" lab/quack.py
+```
+
+Open http://127.0.0.1:8096, choose Teach, Find moves, then Hub search, and look for `move-lab`. The moves come from your own disk. Nothing is published, and Quack's code is not changed.
+
 ## Make your own move
 
 1. Open the lab and drag the sliders. "Copy a link" puts the whole move in the address.
@@ -75,6 +99,6 @@ Check a running lab with `.venv/bin/python lab/test_lab.py`. Repeat the scored t
 
 ## Credits
 
-The idea belongs to Sungmin Cho, Jangwon Kim, Jongsoo Lee and Soohee Han. The physics and the first walk are by [cagataycali](https://github.com/cagataycali). The robot is by [Pollen Robotics](https://github.com/pollen-robotics/microduck). [CREDITS.md](CREDITS.md) has the full list, the licences and the citation.
+The idea belongs to Sungmin Cho, Jangwon Kim, Jongsoo Lee and Soohee Han. The physics, the first walk and the Quack dashboard we tried the moves in are by [cagataycali](https://github.com/cagataycali). Thank you. The robot is by [Pollen Robotics](https://github.com/pollen-robotics/microduck). [CREDITS.md](CREDITS.md) has the full list, the licences and the citation.
 
 Move Lab is a separate project and none of them endorse it. The code here is MIT. The 3D model and every picture of the duck are by Pollen Robotics, CC BY-NC-SA 4.0, not for commercial use. The first walk has no stated licence, so its weights are not in this repository.
