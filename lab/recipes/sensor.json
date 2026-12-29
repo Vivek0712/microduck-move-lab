@@ -1,7 +1,7 @@
 {
  "format": "duck-move-recipe/1",
  "name": "Trusted hip",
- "about": "Takes the 0.5 rad error off that one reading before the network uses it.",
+ "about": "Takes the 0.5 rad error off that one reading before the policy uses it.",
  "situation": "sensor",
  "base": "microduck-walk v7",
  "command": [0.2, 0, 0.0],

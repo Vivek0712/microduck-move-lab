@@ -21,11 +21,11 @@ SITUATIONS = {
     "motor": dict(title="A knee wired backwards", text="From the first step, the left knee motor turns the opposite way to what the network asks.", seconds=8,
                   passed="Walks at least 1 m forward in 8 s, ends within 30 cm of the line, and does not fall.", joint=3),
     "ramp": dict(title="A ramp", text="The floor climbs at 12 degrees.", seconds=10, passed="Walks at least 80 cm up the ramp in 10 s and does not fall.", degrees=12.),
-    "groove": dict(title="Nod to the beat", text="Walk and nod the head with every step. The plain walk was never asked to.", seconds=8,
+    "groove": dict(title="Nod to the beat", text="Walk and nod the head with every step. The baseline policy was never asked to.", seconds=8,
                    passed="Nods at least 25 degrees up and down within a second, walks at least 80 cm and does not fall.", nod=25.),
 }
 FAULTS = ("sensor", "motor")
-BEST = {"low-bar": .2, "sill": .3, "shove": .1, "sensor": .4, "motor": .2, "ramp": .2, "groove": .2}     # the plain walk's best forward speed of 0.1 to 0.4 m/s in docs/results/test-2.txt
+BEST = {"low-bar": .2, "sill": .3, "shove": .1, "sensor": .4, "motor": .2, "ramp": .2, "groove": .2}     # the baseline policy's best forward speed of 0.1 to 0.4 m/s in docs/results/test-2.txt
 
 
 def rot(w):

@@ -57,6 +57,7 @@ A ramp of 12 degrees. None of 31 edits passed any of 10 starts, and neither did 
 - Groove walk is compared with a walk that was never asked to nod.
 - Wide walk cleared the rule by one start: at 49 instead of 48 for the plain walk it would have failed the "twice" part.
 - Two situations were changed during practice, before the edits that count. The sill went from 12 to 20 mm because the plain walk managed 12. The bar went from 21.5 to 19 cm because the moves had room. All bar tries in the journal were made at 21.5 cm, and sill tries 1 and 2 at 12 mm.
+- [microduck-073-limbo-duck](https://huggingface.co/cagataydev/microduck-073-limbo-duck) by cagataydev was not among the 59. It was trained with RL to crouch under a ribbon at 25.5 cm, needs its own host controller, and is told to stop below 25 cm. Our bar is at 19 cm and pushes back, so the two results cannot be compared directly.
 - The published policies were chosen by name and include some that are not walks. On 10 starts each, the five best pairs of policy and speed went on to 100. Under the bar only one pair passed any of the 10.
 
 ## Order of events

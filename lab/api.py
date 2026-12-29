@@ -31,21 +31,21 @@ def manifest(r, sha):
                 description=(FAULT + " " if r.get("situation") in world.FAULTS else "") + (r.get("about") or r["name"])[:180] + " Made by editing weights, tested in simulation only.",
                 command=dict(encoding="constant", idle=[0, 0, 0], active=r["command"]), action_scale=.9, policy_file="policy.onnx", policy_sha256=sha,
                 recurrent=dict(inputs=["h_in", "c_in"], outputs=["h_out", "c_out"], shape=[1, 1, 5], dtype="float32", initial=0.0),
-                training=dict(base_checkpoint=f"{base['repo']}@{base['sha']}", method="weight edits from recipe.json, no training", idea="arXiv:2612.14417"),
+                training=dict(base_checkpoint=f"{base['repo']}@{base['sha']}", method="weight-space edits from a recipe, no retraining", idea="arXiv:2612.14417"),
                 eval=dict(simulation_only=True, hardware_validated=False), simulation_only=True, hardware_validated=False)
 
 
 def pack(r, result=None):
     data = recipe.build(r); sha = hashlib.sha256(data).hexdigest(); s = world.SITUATIONS.get(r.get("situation"))
-    text = [f"# {r['name']}", "", r.get("about", ""), "", "A move for the MicroDuck, made by editing the weights of a published walk. There was no training. **Tested in simulation only, never on a real duck.**"]
+    text = [f"# {r['name']}", "", r.get("about", ""), "", "A move for the MicroDuck, made by editing the weights of a published walking policy, with no retraining. **Tested in simulation only, never on a real duck.**"]
     if r.get("situation") in world.FAULTS:
         text += ["", f"**{FAULT}**"]
     if s:
         text += ["", f"Situation: {s['title']}. {s['text']}", f"A start passes when: {s['passed']}"]
     if result:
         text += ["", "This result was reported by the browser that made the pack. Nobody checked it, so run the test again yourself.", "", "| | Passed | Fell |", "|---|---|---|", *(f"| {n} | {result[k]['passed']} of {result['n']} | {result[k]['fell']} |" for n, k in (("This move", "move"), ("The walk as it is", "walk")))]
-    text += ["", "## Check it yourself", "", "Drop this zip on Move Lab, or upload it with the button there. It rebuilds the network from `recipe.json` and runs it on new random starts.",
-             "To get the network file, run `python lab/build.py recipe.json` in the Move Lab repository. It downloads the first walk from its author's page.",
+    text += ["", "## Check it yourself", "", "Drop this zip on Move Lab, or upload it with the button there. It rebuilds the policy from `recipe.json` and runs it in new randomized rollouts.",
+             "To get the policy file, run `python lab/build.py recipe.json` in the Move Lab repository. It downloads the first walk from its author's page.",
              f"The file it makes has this SHA-256: `{sha}`", "", "## Credits", "", "- Idea: EDIT, Cho, Kim, Lee and Han, arXiv:2612.14417",
              "- First walk: [cagataydev/microduck-walk](https://huggingface.co/cagataydev/microduck-walk) v7", "- Physics: [Quack](https://github.com/cagataycali/quack-the-microduck) by cagataycali", "- Robot: [MicroDuck](https://github.com/pollen-robotics/microduck) by Pollen Robotics", ""]
     out = io.BytesIO()
