@@ -12,34 +12,39 @@ body.tall h1{font-size:12.2vmin}body.tall .t{top:16vmin}body.tall .t p{font-size
 body:not(.tall) .side h1{font-size:8.6vmin}body:not(.tall) .side{right:auto;width:52vmin}body:not(.tall) .side.wide{width:82vmin}
 body.tall .edits{left:5.2vmin;width:auto;top:74vmin;grid-template-columns:1fr 1fr;gap:2vmin}body.tall .edits div{font-size:3.9vmin;padding:2.6vmin 2.6vmin;gap:1vmin}body.tall .edits b{font-size:4vmin}
 body.tall .app{left:4vmin;right:4vmin;top:64vmin;height:auto}body.tall #t{top:14vmin}body.tall h1{font-size:11.4vmin}
-</style><canvas id="c"></canvas><div class="t" id="t"><h1 id="h"></h1><p id="p"></p></div><div class="edits" id="edits" hidden></div><div class="app" id="app" hidden><img id="img"></div><div class="b" id="b"></div><div class="card" id="card" hidden></div>
+.bonk{position:absolute;width:38vmin;height:27vmin;display:grid;place-items:center;background:#FFD02E;clip-path:polygon(100.0% 50.0%,84.8% 59.3%,93.3% 75.0%,75.5% 75.5%,75.0% 93.3%,59.3% 84.8%,50.0% 100.0%,40.7% 84.8%,25.0% 93.3%,24.5% 75.5%,6.7% 75.0%,15.2% 59.3%,0.0% 50.0%,15.2% 40.7%,6.7% 25.0%,24.5% 24.5%,25.0% 6.7%,40.7% 15.2%,50.0% 0.0%,59.3% 15.2%,75.0% 6.7%,75.5% 24.5%,93.3% 25.0%,84.8% 40.7%);font:800 9.4vmin/1 G}
+.card small{max-width:64em}
+</style><canvas id="c"></canvas><div class="t" id="t"><h1 id="h"></h1><p id="p"></p></div><div class="edits" id="edits" hidden></div><div class="app" id="app" hidden><img id="img"></div><div class="bonk" id="bonk" hidden>Bonk!</div><div class="b" id="b"></div><div class="card" id="card" hidden></div>
 <script type="module">
 import { Stage, LOOK, readDuck } from '../site/stage.js'
 const J = u => fetch('../site/' + u).then(r => r.json()), $ = i => document.getElementById(i), tall = innerHeight > innerWidth, FPS = 30; if (tall) document.body.classList.add('tall')
-const recipe = (await J('data/recipes.json'))['low-bar'], [res, bar, groove] = await Promise.all(['data/results.json', 'data/low-bar.json', 'data/groove.json'].map(J)), st = new Stage($('c'), await readDuck('../site/vendor/microduck/duck.bin'), { still: true }); st.shift = tall ? 0 : .13; st.zoom = 1.5; st.lift = tall ? .03 : -.045
-const r = res['low-bar']
+const recipe = (await J('data/recipes.json'))['low-bar'], [res, bar, groove, sill, shove] = await Promise.all(['data/results.json', 'data/low-bar.json', 'data/groove.json', 'data/sill.json', 'data/shove.json'].map(J)), st = new Stage($('c'), await readDuck('../site/vendor/microduck/duck.bin'), { still: true }); st.shift = tall ? 0 : .13; st.zoom = 1.5; st.lift = tall ? .03 : -.045
 const white = '<i class="dot" style="background:#fff"></i>', yolk = '<i class="dot" style="background:#FFD02E"></i>', LIST = recipe.edits.map(e => [e.joint.replace('_pitch', '').replaceAll('_', ' ').replace(/^./, x => x.toUpperCase()), `${e.add > 0 ? '+' : ''}${e.add} rad`])
-const TAPE = [['limbo', 10, 4], ['high', 60, 2.4], ['wide', 60, 2.4], ['groove', 60, 2.4]]   // move, first frame, seconds
-const CUT = [
-  { s: 3.4, card: '<h1>How a robot duck learned to limbo without training</h1><p>Eight one-line edits, a physics test and an app.</p><small>Simulated MicroDuck</small>' },
-  { s: 4.6, look: 'low-bar', films: { walk: bar.walk }, from: 1.1, h: '1. The bar is too low', p: 'The bar is at 19 cm. The duck walks at 27 cm.', b: `<div>${white}Plain walk <b>${r.walk.passed}</b></div><div class="n">passed of 100 simulated starts</div>` },
-  { s: 6.4, color: '#B49CFF', h: '2. An LLM edits the network', p: 'Each line shifts one joint for the whole walk. The network is not trained again.', edits: true, b: '<div>Eight edits <b>1 move</b></div><div class="n">520 of roughly 200,000 numbers in the walking network change</div>' },
-  { s: 5.4, look: 'low-bar', films: { walk: bar.walk, move: bar.move }, from: 1, h: '3. Physics is the judge', p: 'White is the plain walk. Yellow has the edits.', b: `<div>${white}Plain walk <b>${r.walk.passed}</b></div><div>${yolk}Limbo walk <b>${r.move.passed}</b></div><div class="n">passed of 100 simulated starts, plain walk at its best speed</div>` },
-  { s: 11.2, color: '#37BFB0', h: '4. Teach it in Quack', p: 'Quack is the open source MicroDuck app by cagataycali. We gave its simulated duck four of our moves.', tape: true, b: '<div>Stayed up <b>4 of 4</b></div><div class="n">one 8-second rehearsal per move, on a flat floor</div>' },
-  { s: 4.2, look: 'groove', films: { move: groove.move }, from: 1.6, h: 'Next: a real duck', p: 'None of these moves has run on one yet.', b: '<div>Have a MicroDuck?</div><div>Start with the Wide walk.</div>' },
-  { s: 5, card: '<h1>Try your own edits</h1><p><b>microduck.sparrowdecider.com</b></p><small>Simulation only. Thank you to cagataycali for Quack, its physics and the first walk, microduck-walk. Idea: EDIT, Cho, Kim, Lee and Han, arXiv 2612.14417. Robot and 3D model: MicroDuck by Pollen Robotics, CC BY-NC-SA 4.0. This video is shared under the same licence. Move Lab is a separate project.</small>' }]
+const score = (s, name) => `<div>${white}Plain walk <b>${res[s].walk.passed}</b></div><div>${yolk}${name} <b>${res[s].move.passed}</b></div><div class="n">passed of 100 simulated starts, plain walk at its best speed</div>`
+const TAPE = [['limbo', 45, 2.6], ['high', 60, 1.8], ['wide', 60, 1.8], ['groove', 60, 1.8]]   // move, first frame, seconds
+const CUT = [   // the sounds in film/music.py follow these times
+  { s: 3.8, look: 'low-bar', films: { walk: bar.walk }, from: 2.3, bonk: 1.3, h: 'Meet MicroDuck', p: 'It is 27 cm tall. The bar is at 19 cm.', b: `<div>${white}Plain walk <b>0</b></div><div class="n">passed of 100 simulated starts</div>` },
+  { s: 4.2, color: '#B49CFF', h: 'No training. Eight edits.', p: 'An LLM shifts eight joints in its walking network.', edits: true, b: '<div>Changed <b>520</b></div><div class="n">of roughly 200,000 numbers in the walking network</div>' },
+  { s: 4.4, look: 'low-bar', films: { walk: bar.walk, move: bar.move }, from: 1.7, h: 'Now it limbos', p: 'Yellow has the edits. White is still stuck.', b: score('low-bar', 'Limbo walk') },
+  { s: 2.8, look: 'sill', films: { walk: sill.walk, move: sill.move }, from: 2, h: 'It steps over a sill', p: 'All 20 mm of it.', b: score('sill', 'High step') },
+  { s: 3, look: 'shove', films: { walk: shove.walk, move: shove.move }, from: 3.9, h: 'It takes a shove', p: 'Rude, but useful.', b: score('shove', 'Wide walk') },
+  { s: 8, color: '#37BFB0', h: 'Then it went to Quack', p: 'cagataycali made this MicroDuck app. Its simulated duck learned four moves.', tape: true, b: '<div>Stayed up <b>4 of 4</b></div><div class="n">one 8-second simulated run each, flat floor</div>' },
+  { s: 4, look: 'groove', films: { move: groove.move }, from: 2, h: "One small problem.<br>I don't own a MicroDuck.", p: 'So everything you just saw is simulation.', b: '<div>MicroDuck nods politely.</div>' },
+  { s: 3.8, look: 'shove', films: { move: { ...shove.move, shove: undefined } }, from: 1.7, speed: .7, h: 'You have one? Try it.', p: 'Then tell me if it walks, wobbles or faceplants.', b: '<div>Start with the Wide walk.</div><div class="n">Soft floor, one hand close by</div>' },
+  { s: 4.4, card: '<h1>Try it on your MicroDuck and tell me</h1><p><b>microduck.sparrowdecider.com</b></p><p>P.S. Spare ducks welcome.</p><small>Quack and first walk: cagataycali. Idea: EDIT, arXiv 2612.14417. Duck model: Pollen Robotics. Video: CC BY-NC-SA 4.0.</small>' }]
 $('edits').innerHTML = LIST.map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('')
 await document.fonts.load('800 40px G'); await document.fonts.load('600 40px A')
 let part = -1; const starts = CUT.map((c, i) => CUT.slice(0, i).reduce((a, b) => a + b.s, 0)); globalThis.total = Math.round(CUT.reduce((a, b) => a + b.s, 0) * FPS)
 function scene(i) {
-  const c = CUT[part = i]; $('card').hidden = !c.card; $('t').hidden = $('b').hidden = !!c.card; $('c').hidden = !c.films; $('edits').hidden = !c.edits; $('app').hidden = !c.tape
-  if (c.card) return $('card').innerHTML = c.card; document.body.style.background = c.color ?? LOOK[c.look][0]; $('h').textContent = c.h; $('p').textContent = c.p; $('b').innerHTML = c.b; $('t').className = 't' + (c.tape ? ' side' : c.edits ? ' side wide' : '')
+  const c = CUT[part = i]; $('card').hidden = !c.card; $('t').hidden = $('b').hidden = !!c.card; $('c').hidden = !c.films; $('bonk').hidden = true; $('edits').hidden = !c.edits; $('app').hidden = !c.tape
+  if (c.card) return $('card').innerHTML = c.card; document.body.style.background = c.color ?? LOOK[c.look][0]; $('h').innerHTML = c.h; $('p').textContent = c.p; $('b').innerHTML = c.b; $('t').className = 't' + (c.tape ? ' side' : c.edits ? ' side wide' : '')
   if (c.films) { st.set(c.look, c.films); for (const k of ['walk', 'move']) st.ducks[k].root.visible = !!c.films[k]; st.playing = false; st.time = c.from; for (let k = 0; k < 60; k++) st.frame(.05) }
 }
 globalThis.show = async n => {
   const t = n / FPS, i = starts.findLastIndex(x => x <= t + 1e-6), u = t - starts[i], c = CUT[i]; if (i !== part) scene(i)
-  if (c.films) { st.time = Math.min(st.length - .05, c.from + u); st.frame(1 / FPS) }
-  if (c.edits) [...$('edits').children].forEach((e, k) => { const v = Math.max(0, Math.min(1, (u - .5 - k * .42) / .25)); e.style.opacity = v; e.style.transform = `translateY(${(1 - v) * 2}vmin)` })
+  if (c.films) { st.time = Math.min(st.length - .05, c.from + u * (c.speed ?? 1)); st.frame(1 / FPS) }
+  const d = c.bonk === undefined ? -1 : u - c.bonk; $('bonk').hidden = d < 0 || d > 1.5; if (d >= 0) { const [x, y] = st.tag('walk'), k = d < .12 ? .4 + d * 7 : 1 + .24 * Math.exp(-(d - .12) * 14); $('bonk').style.cssText = `left:${x}px;top:${y}px;transform:translate(${tall ? '-112%,-62%' : '-125%,-2%'}) rotate(-9deg) scale(${k})` }
+  if (c.edits) [...$('edits').children].forEach((e, k) => { const v = Math.max(0, Math.min(1, (u - .35 - k * .26) / .18)); e.style.opacity = v; e.style.transform = `translateY(${(1 - v) * 2}vmin)` })
   if (c.tape) { let v = u, k = 0; while (k < TAPE.length - 1 && v >= TAPE[k][2] - 1e-6) v -= TAPE[k++][2]; const [name, first] = TAPE[k]; $('img').src = `build/quack/${name}-${String(Math.min(179, first + Math.round(v * FPS))).padStart(3, '0')}.jpg`; await $('img').decode() }
 }
 await show(0); globalThis.ready = true

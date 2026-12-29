@@ -10,7 +10,7 @@
 | ![Wide walk](docs/img/shove.gif) **Wide walk.** Survives a 0.6 N s shove in 97 of 100. The plain walk: 48. | ![Rewired knee](docs/img/motor.gif) **Rewired knee.** Walks with one knee motor wired backwards in 100 of 100. The plain walk: 0. |
 | ![Trusted hip](docs/img/sensor.gif) **Trusted hip.** Walks straight with a hip sensor that is 0.5 rad off in 100 of 100. The plain walk: 33. | ![Groove walk](docs/img/groove.gif) **Groove walk.** Nods with every stride in 100 of 100. The plain walk was never asked to. |
 
-White is the published walk, yellow is the edited one. All numbers come from simulation, 100 random starts each, with the plain walk at its best of four speeds. Nothing here has run on a real duck.
+White is the published walk, yellow is the edited one. All numbers come from simulation, 100 random starts each, with the plain walk at its best of four speeds. Nothing here has run on a real duck, because I do not own one. If you do, please [try a move and tell me how it went](https://github.com/Vivek0712/microduck-move-lab/issues/new).
 
 ## How it works
 
@@ -55,7 +55,7 @@ The result has the usual MicroDuck shape (65 inputs, 15 outputs, memory in and o
 
 ## Tested in Quack's dashboard
 
-[![Watch the 40 second film: from a bar that is too low to Quack's dashboard](docs/img/quack-film.jpg)](https://microduck.sparrowdecider.com/media/quack-16x9.mp4)
+[![Watch the 38 second film: MicroDuck meets a bar, gets eight edits and limbos](docs/img/quack-film.jpg)](https://microduck.sparrowdecider.com/media/quack-16x9.mp4)
 
 ![Limbo walk, High step, Wide walk and Groove walk running from the Teach panel of Quack's dashboard](docs/img/quack-teach.jpg)
 

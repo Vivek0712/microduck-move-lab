@@ -1,4 +1,6 @@
-"""A small tune for the reel, made here so there is nothing to license.   python film/music.py out.wav seconds"""
+"""A small tune for the reel, made here so there is nothing to license.   python film/music.py out.wav seconds [bonk=1.3] [pop=4.2] [quiet=26.2:27.5]
+
+Extra arguments put a sound at a second, or silence the tune between two."""
 import sys, wave
 import numpy as np
 R, out, secs = 44100, sys.argv[1], float(sys.argv[2]); beat = 60 / 112; n = int(R * secs); mix = np.zeros(n + R * 2); rng = np.random.default_rng(4)
@@ -16,5 +18,12 @@ for b in range(int(secs / beat) + 1):
     for h in range(4):
         k = TUNE[(b * 4 + h) % 16]
         if k is not None: put(t + h * beat / 4 + (.012 if h % 2 else 0), pluck(ch[k] + 12), .17)
+def bonk(): t = np.arange(int(R * .3)) / R; return (np.sin(2 * np.pi * (210 * t + 6 * (1 - np.exp(-t * 40)))) + .5 * np.sin(2 * np.pi * 640 * t) * np.exp(-t * 40)) * np.exp(-t * 17)
+def pop(): t = np.arange(int(R * .08)) / R; return np.sin(2 * np.pi * (520 * t + 2600 * t * t)) * np.exp(-t * 45)
+cues = [a.split("=") for a in sys.argv[3:]]
+for k, v in cues:
+    if k == "quiet": a, b = (int(float(s) * R) for s in v.split(":")); w = np.ones(len(mix)); w[a:b] = 0; e = int(R * .02); mix *= np.convolve(w, np.ones(e) / e, "same")
+for k, v in cues:
+    if k in ("bonk", "pop"): put(float(v), bonk() if k == "bonk" else pop(), 1.1 if k == "bonk" else .3)
 x = mix[:n]; x *= np.minimum(1, np.arange(n) / R * 4) * np.minimum(1, (n - np.arange(n)) / R / 1.8); x = np.tanh(x * 1.1); x *= .7 / abs(x).max()
 with wave.open(out, "wb") as w: w.setparams((1, 2, R, n, "NONE", "")); w.writeframes((x * 32767).astype("<i2").tobytes())
