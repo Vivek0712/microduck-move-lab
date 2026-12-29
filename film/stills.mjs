@@ -1,0 +1,7 @@
+// node film/stills.mjs     writes the pictures of steps 1 and 4, and the icon
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import path from 'node:path'
+const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright'), root = path.resolve(import.meta.dirname, '..'), type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' }
+const web = createServer(async (q, r) => { try { const f = path.join(root, path.normalize(q.url)); r.setHeader('content-type', type[path.extname(f)] ?? 'application/octet-stream'); r.end(await readFile(f)) } catch { r.statusCode = 404; r.end() } }).listen(0, '127.0.0.1'); await new Promise(r => web.once('listening', r)); const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu'] })
+for (const [out, w, h, ...a] of [['step-1.jpg', 780, 510, 'walk', 6, .95, 0, '#FFD9CF'], ['step-4.jpg', 780, 510, 'move', 4.7, .95, 0, '#CFEFE8'], ['icon.png', 256, 256, 'move', .3, .27, .075, '#FF8364']]) {
+  const p = await b.newPage({ viewport: { width: w, height: h } }); await p.goto(`http://127.0.0.1:${web.address().port}/film/stills.html`); await p.waitForFunction(() => globalThis.ready); await p.evaluate(a => show(...a), a); await p.screenshot({ path: path.join(root, 'site/media', out), ...(out.endsWith('jpg') ? { type: 'jpeg', quality: 88 } : {}) }); await p.close() }
+await b.close(); web.close()

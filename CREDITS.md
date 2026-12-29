@@ -12,9 +12,8 @@ Move Lab stands on other people's work.
 | Physics engine | [MuJoCo](https://mujoco.org) | Apache 2.0 |
 | 3D in the browser | [three.js](https://threejs.org) | MIT |
 
-The duck drawn on the site is our own drawing. It moves with the joint angles from the simulation and does not use Pollen's 3D shapes.
-The physics is another matter: Quack's `duck.xml` uses simplified collision shapes that its author made from Pollen's 3D files, which are CC BY-NC-SA 4.0. The site runs that file on its server. It is not in this repository.
-`site/skeleton.json` holds the joint positions from Pollen's robot description, reduced to numbers. That description is Apache 2.0, and the licence is in `docs/LICENSE-apache-2.0.txt`.
+The duck on the site is the real MicroDuck model. `site/vendor/microduck/duck.bin` is Quack's browser version of Pollen's 3D shapes, copied unchanged, and the page recolours the shell. It is CC BY-NC-SA 4.0, and so are all pictures, clips and videos of the duck here: share them under the same licence, credit Pollen Robotics, and do not use them commercially. Details are in [site/vendor/microduck/LICENSE.md](site/vendor/microduck/LICENSE.md). The joint positions in that file come from Pollen's robot description, Apache 2.0, with the licence in `docs/LICENSE-apache-2.0.txt`.
+Quack's `duck.xml`, which the site runs on its server, uses collision shapes made from the same 3D files. It is not in this repository.
 Move Lab is a separate project. Neither Pollen Robotics, nor the author of Quack, nor the authors of the paper have endorsed it.
 
 ## Cite the paper

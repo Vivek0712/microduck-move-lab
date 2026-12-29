@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script type="module">
+import { Stage, readDuck } from '../site/stage.js'
+const st = new Stage(document.getElementById('c'), await readDuck('../site/vendor/microduck/duck.bin'), { still: true }), film = await (await fetch('../site/data/low-bar.json')).json(); st.shift = 0; st.playing = false
+// one duck in the picture: 'walk' stopped at the bar, 'move' under it, or a portrait for the icon
+globalThis.show = (who, time, zoom, lift, sky) => { st.set('low-bar', { [who]: film[who] }); for (const k of ['walk', 'move']) st.ducks[k].root.visible = k === who; st.zoom = zoom; st.lift = lift; st.side = who === 'walk' ? .21 : -.21; st.lanes.visible = false; if (sky) { st.scene.background.set(sky); st.props.visible = sky !== '#FF8364' } st.time = time; st.far = 0; for (let i = 0; i < 80; i++) st.frame(.05) }
+globalThis.ready = true
+</script>

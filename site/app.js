@@ -1,10 +1,10 @@
-import { Stage, LOOK } from './stage.js'
+import { Stage, LOOK, readDuck } from './stage.js'
 const $ = id => document.getElementById(id), json = async u => { const r = await fetch(u); if (!r.ok) throw Error('Could not load ' + u); return r.json() }
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
-const [bodies, situations, recipes, results, info] = await Promise.all(['skeleton.json', 'data/situations.json', 'data/recipes.json', 'data/results.json', 'data/lab.json'].map(json)), hosted = !['127.0.0.1', 'localhost'].includes(location.hostname)
+const [situations, recipes, results, info] = await Promise.all(['data/situations.json', 'data/recipes.json', 'data/results.json', 'data/lab.json'].map(json)), hosted = !['127.0.0.1', 'localhost'].includes(location.hostname)
 let stage = null, now = null, recipe = null, policy = null, last = null, busy = false, token = 0
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-try { stage = new Stage($('canvas'), bodies) } catch { $('canvas').replaceWith(el('p', { className: 'wrap', textContent: 'This browser cannot draw 3D. The tests below still work.' })); $('play').hidden = true }
+try { stage = new Stage($('canvas'), await readDuck('vendor/microduck/duck.bin')) } catch { $('canvas').replaceWith(el('p', { className: 'wrap', textContent: 'This browser cannot draw 3D. The tests below still work.' })); $('play').hidden = true }
 
 let before = performance.now(), seen = true; new IntersectionObserver(e => seen = e[0].isIntersecting).observe($('stage'))
 function tick(t) {

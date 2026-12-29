@@ -92,7 +92,7 @@ Resources:
           from botocore.config import Config
           B = os.environ["FILES"]
           s3 = boto3.client("s3", config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}), endpoint_url="https://s3." + os.environ["AWS_REGION"] + ".amazonaws.com")
-          TYPES = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8", "json": "application/json", "svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg", "gif": "image/gif", "woff2": "font/woff2", "txt": "text/plain; charset=utf-8"}
+          TYPES = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8", "json": "application/json", "svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg", "gif": "image/gif", "woff2": "font/woff2", "md": "text/plain; charset=utf-8", "txt": "text/plain; charset=utf-8"}
           CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' https://" + B + ".s3." + os.environ["AWS_REGION"] + ".amazonaws.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
           SAFE = {"content-security-policy": CSP, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "strict-transport-security": "max-age=31536000"}
           kept = {}

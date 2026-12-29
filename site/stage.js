@@ -1,6 +1,6 @@
-// The stage: two ducks, one obstacle. The duck is our own drawing on the MicroDuck's joints (skeleton.json).
+// The stage: two ducks, one obstacle. The duck is the real MicroDuck model by Pollen Robotics (vendor/microduck, CC BY-NC-SA 4.0).
+// readDuck and drawDuck are adapted from Quack's model.ts, MIT, Copyright (c) 2026 Cagatay Cali.
 import * as T from './vendor/three.module.min.js'
-const HOME = [0, -.0873, -.4579, -.0049, .4530, .3491, .3491, 0, 0, 0, 0, .0873, .4579, .0049, -.4530]
 export const LOOK = {
   'low-bar': ['#FF8364', '#F2694A'], sill: ['#37BFB0', '#22A697'], shove: ['#69B1FF', '#4796EC'], motor: ['#B49CFF', '#9A7FF0'],
   sensor: ['#8FD07C', '#74B961'], groove: ['#FF9FD0', '#F284BC'], ramp: ['#C3CDDD', '#A9B6CB'],
@@ -8,53 +8,44 @@ export const LOOK = {
 const V = (x, y, z) => new T.Vector3(x, y, z)
 const mat = (color, roughness = .55) => new T.MeshStandardMaterial({ color, roughness })
 
-function drawDuck(bodies, plain) {
-  const skin = mat(plain ? 0xf4f1ea : 0xffd02e), wing = mat(plain ? 0xdedad0 : 0xf5b400), orange = mat(plain ? 0xc9a48c : 0xff7a1a), dark = mat(0x26304a, .4), white = mat(0xffffff, .2)
-  const root = new T.Group(), bones = [], hinges = [], fixed = []
-  for (const b of bodies) {
-    const a = new T.Group(), h = new T.Group(); a.position.fromArray(b.at); a.quaternion.set(b.turn[1], b.turn[2], b.turn[3], b.turn[0]).normalize(); a.add(h); bones.push(h)
-    if (b.parent < 0) { a.position.set(0, 0, .12); a.quaternion.identity(); root.add(a) } else bones[b.parent].add(a)
-    if (b.joint !== undefined) hinges[b.joint] = h
+const FINISH = { ankle_left: 0xffa000, ankle_right: 0xffa000, foot_left: 0xffa000, foot_right: 0xffa000, bottom_head_shell: 0xff8a0a, jaw: 0xff9910, soft_mouth_top: 0xe85f09, jaw_soft: 0xff7b04, noenoeil: 0xffa000, lens: 0x17191a, face_part: 0x535559, m12_lens_holder: 0x292b2b, sole_left: 0x353939, sole_right: 0x353939, bearing_roll: 0x292b2b, trunk_base: 0x46474a, np_f970: 0x36373a, xl330: 0x323539, yaw2roll: 0xd4d2ca, upper_leg_rigidity_plate: 0xbdbbb7, neck_pitch: 0x36383d, leg: 0xd4d4d0, yaw_roll_motion: 0xd3d2ce, speaker: 0x222528 }
+
+export async function readDuck(url) {
+  const r = await fetch(url); if (!r.ok) throw Error('Could not load the duck'); const buffer = await r.arrayBuffer(), view = new DataView(buffer); if (view.getUint32(0) !== 0x4d444b31) throw Error('This is not a duck')
+  const length = view.getUint32(4, true), model = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 8, length))), shapes = {}
+  for (const [name, m] of Object.entries(model.meshes)) {
+    const n = m.vertices, at = 8 + length + m.offset, p = new Uint16Array(buffer, at, n * 3), shade = new Uint8Array(buffer, at + n * 9, n), spot = new Float32Array(n * 3), color = new Float32Array(n * 3), g = new T.BufferGeometry()
+    for (let i = 0; i < n * 3; i++) { spot[i] = m.lo[i % 3] + p[i] * m.span[i % 3] / 65535; color[i] = .1 + .9 * (shade[Math.floor(i / 3)] / 255) ** 1.14 }
+    g.setAttribute('position', new T.BufferAttribute(spot, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(buffer, at + n * 6, n * 3), 3, true)); g.setAttribute('color', new T.BufferAttribute(color, 3)); g.setIndex(new T.BufferAttribute(new Uint16Array(buffer, at + n * 10, m.triangles * 3), 1)); shapes[name] = g
   }
-  const angles = a => hinges.forEach((h, j) => { h.rotation.z = a[j] })
-  angles(HOME); root.updateMatrixWorld(true)
-  const at = (i, y) => { const p = new T.Vector3().setFromMatrixPosition(bones[i].matrixWorld); if (y !== undefined) p.y = y; return p }
-  const put = (i, mesh) => { mesh.castShadow = true; root.add(mesh); mesh.updateMatrixWorld(true); bones[i].attach(mesh); fixed.push(mesh); return mesh }
-  const egg = (i, m, p, sx, sy, sz, tip = 0) => { const e = new T.Mesh(new T.SphereGeometry(1, 36, 24), m); e.scale.set(sx, sy, sz); e.position.copy(p); e.rotation.y = tip; return put(i, e) }
-  const limb = (i, m, a, b, r) => { const d = b.clone().sub(a), c = new T.Mesh(new T.CapsuleGeometry(r, d.length(), 8, 18), m); c.position.copy(a).addScaledVector(d, .5); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return put(i, c) }
-  // body, tail, wings
-  egg(0, skin, V(-.006, 0, .122), .047, .038, .043, -.12); egg(0, wing, V(-.047, 0, .137), .02, .016, .011, .7)
-  for (const s of [1, -1]) egg(0, wing, V(-.01, s * .035, .128), .027, .008, .019, -.3)
-  // legs
-  for (const [s, u, k, f] of [[1, 3, 4, 5], [-1, 13, 14, 15]]) {
-    const hip = at(u, s * .047), knee = at(k, s * .049), ankle = at(f, s * .043)
-    egg(u, wing, hip, .021, .015, .022); limb(u, skin, hip, knee, .0115); egg(k, dark, knee, .0125, .0125, .0125); limb(k, orange, knee, ankle, .0075); egg(f, dark, ankle, .0095, .0095, .0095)
-    const w = new T.Shape(); w.moveTo(-.02, -.007); w.quadraticCurveTo(-.026, 0, -.02, .007); w.lineTo(.03, .021); w.quadraticCurveTo(.032, .012, .041, .0115); w.quadraticCurveTo(.036, .004, .046, 0); w.quadraticCurveTo(.036, -.004, .041, -.0115); w.quadraticCurveTo(.032, -.012, .03, -.021)
-    const foot = new T.Mesh(new T.ExtrudeGeometry(w, { depth: .004, bevelEnabled: true, bevelSize: .0015, bevelThickness: .0015, bevelSegments: 3, curveSegments: 10 }), orange); foot.position.set(-.006, s * .043, .0035); put(f, foot); limb(f, orange, ankle, V(-.004, s * .043, .009), .0065)
+  return { ...model, shapes }
+}
+
+function drawDuck({ bodies, parts, shapes }, shell) {
+  const root = new T.Group(), bones = [], hinges = [], paint = {}, place = (o, { p, q }) => { o.position.fromArray(p); o.quaternion.fromArray(q).normalize() }
+  for (const b of bodies) { const a = new T.Group(), h = new T.Group(); place(a, b); a.add(h); (b.parent < 0 ? root : bones[b.parent]).add(a); bones.push(h); if (b.joint >= 0) hinges[b.joint] = h }
+  const jaw = new T.Group(); jaw.position.set(-.0013, 0, -.018); hinges[8].add(jaw); hinges[9] = jaw
+  for (const part of parts) {
+    const n = part.mesh, metal = n.startsWith('seeed_bearing') || n === 'leg', m = new T.Mesh(shapes[n], paint[n] ??= new T.MeshStandardMaterial({ color: metal ? 0xb9bcbe : FINISH[n] ?? shell, vertexColors: true, roughness: n === 'lens' ? .13 : metal ? .35 : .45, metalness: metal ? .25 : 0 }))
+    place(m, part); m.castShadow = m.receiveShadow = true; if (n === 'jaw' || n === 'jaw_soft') { m.position.sub(jaw.position); jaw.add(m) } else bones[part.body].add(m)
   }
-  // neck and head
-  limb(6, skin, V(.006, 0, .145), at(7, 0), .0135); limb(7, dark, at(7, 0).add(V(0, -.012, 0)), at(7, 0).add(V(0, .012, 0)), .009); limb(8, skin, at(7, 0), V(.008, 0, .236), .0125)
-  egg(9, skin, V(-.002, 0, .249), .043, .042, .031)
-  egg(9, orange, V(.05, 0, .243), .029, .025, .0075, .08); egg(10, orange, V(.046, 0, .232), .025, .021, .0055, .05)
-  for (const s of [1, -1]) { egg(9, dark, V(.027, s * .0265, .261), .0085, .008, .0095); egg(9, white, V(.0325, s * .0305, .2645), .0028, .0028, .0028) }
-  if (!plain) for (const [y, a] of [[-.006, .5], [.001, .1], [.007, -.3]]) { const t = egg(9, wing, V(-.012 + a * .006, y, .283), .004, .003, .011, -.5 + a * .3) }
-  const q = new T.Quaternion(), arm = V(0, 0, 0)
-  return { root, skin, knee: bones[4], hip: bones[2], head: bones[9], pose(p, turn, a) { root.quaternion.copy(turn); arm.set(0, 0, .12).applyQuaternion(turn); root.position.copy(p).sub(arm); angles(a) } }
+  const arm = V(0, 0, 0)
+  return { root, knee: bones[4], hip: bones[2], head: bones[9], pose(p, turn, a) { root.quaternion.copy(turn); arm.set(0, 0, .12).applyQuaternion(turn); root.position.copy(p).sub(arm); hinges.forEach((h, j) => { if (j === 9) h.rotation.y = -a[j]; else h.rotation.z = a[j] }) } }
 }
 
 export class Stage {
-  constructor(canvas, bodies, { lane = .21, still = false } = {}) {
-    Object.assign(this, { canvas, lane, time: 0, speed: 1, playing: true, films: null, zoom: 1, shift: .13, lift: 0 })
+  constructor(canvas, duck, { lane = .21, still = false } = {}) {
+    Object.assign(this, { canvas, lane, time: 0, speed: 1, playing: true, films: null, zoom: 1, shift: .13, lift: 0, side: 0 })
     this.r = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: still }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(26, 2, .05, 30); this.cam.up.set(0, 0, 1)
-    this.sun = new T.DirectionalLight(0xffffff, 2.7); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.radius = 6; Object.assign(this.sun.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: .1, far: 6 })
-    this.scene.add(this.sun, this.sun.target, new T.HemisphereLight(0xffffff, 0xffe9d6, 1.7))
+    this.sun = new T.DirectionalLight(0xffffff, 2.7); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.radius = 6; this.sun.shadow.normalBias = .004; Object.assign(this.sun.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: .1, far: 6 })
+    this.scene.add(this.sun, this.sun.target, new T.HemisphereLight(0xffffff, 0xffe9d6, 2.3))
     this.world = new T.Group(); this.scene.add(this.world)
     this.floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: .2 })); this.floor.receiveShadow = true; this.world.add(this.floor)
     this.lanes = new T.Group(); this.world.add(this.lanes); this.laneMat = new T.MeshBasicMaterial(); this.markMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 })
     for (const s of [1, -1]) { const l = new T.Mesh(new T.PlaneGeometry(40, .34), this.laneMat); l.position.set(0, s * lane, -.0012); this.lanes.add(l); for (let i = -40; i < 40; i++) { const m = new T.Mesh(new T.PlaneGeometry(i % 5 ? .006 : .014, i % 5 ? .05 : .34), this.markMat); m.position.set(i * .1, s * lane - (i % 5 ? .145 : 0), -.0006); this.lanes.add(m) } }
     this.props = new T.Group(); this.world.add(this.props)
-    this.ducks = { walk: drawDuck(bodies, true), move: drawDuck(bodies, false) }; for (const [k, s] of [['walk', 1], ['move', -1]]) { const g = new T.Group(); g.position.y = s * lane; g.add(this.ducks[k].root); this.world.add(g) }
+    this.ducks = { walk: drawDuck(duck, 0xfbf7ee), move: drawDuck(duck, 0xffd21f) }; for (const [k, s] of [['walk', 1], ['move', -1]]) { const g = new T.Group(); g.position.y = s * lane; g.add(this.ducks[k].root); this.world.add(g) }
     this.badge = new T.Mesh(new T.SphereGeometry(.013, 24, 16), new T.MeshBasicMaterial({ color: 0xe0234e, depthTest: false, transparent: true })); this.badge.renderOrder = 9; this.badges = [this.badge, this.badge.clone()]
     this.hands = ['walk', 'move'].map((k, i) => { const g = new T.Group(), m = mat(0xffffff, .4), palm = new T.Mesh(new T.SphereGeometry(1, 24, 16), m); palm.scale.set(.024, .012, .027); g.add(palm); for (let n = 0; n < 4; n++) { const f = new T.Mesh(new T.CapsuleGeometry(.0052, .02, 6, 10), m); f.rotation.x = Math.PI / 2; f.position.set(-.017 + n * .0113, 0, .033); g.add(f) } const arm = new T.Mesh(new T.CapsuleGeometry(.012, .09, 6, 14), m); arm.position.y = -.055; g.add(arm); g.traverse(o => o.castShadow = true); g.visible = false; g.userData.y = i ? -lane : lane; this.world.add(g); return g })
     this.a = V(0, 0, 0); this.b = V(0, 0, 0); this.qa = new T.Quaternion(); this.qb = new T.Quaternion(); this.look = null
@@ -87,9 +78,9 @@ export class Stage {
     const p = this.at('walk', this.time), m = this.at('move', this.time), pulse = 1 + .25 * Math.sin(performance.now() / 160); for (const b of this.badges) b.scale.setScalar(pulse)
     const s = this.films.move?.shove; this.hands.forEach((h, i) => { const q = [p, m][i]; if (!s || !q) { h.visible = false; return } const d = this.time - s[0]; h.visible = d > -.45 && d < .5; if (h.visible) { const far = d < 0 ? -d * .55 : d < .1 ? 0 : (d - .1) * .5; if (d < .02) h.userData.x = q.x, h.userData.z = q.z; h.position.set(h.userData.x ?? q.x, h.userData.y + (d < .1 ? q.y : 0) - s[1] * (.075 + far), (h.userData.z ?? q.z) - .005); h.rotation.z = s[1] > 0 ? 0 : Math.PI } })
     const slow = p && m ? Math.min(p.x, m.x) + Math.min(.45, Math.abs(p.x - m.x)) / 2 + Math.max(0, Math.abs(p.x - m.x) - .45) * .5 : (p ?? m).x, narrow = this.cam.aspect < 1.1, gap = p && m ? Math.min(1.2, Math.abs(p.x - m.x)) : 0, z = ((p ?? m).z + (m ?? p).z) / 2 - .12
-    const want = V(slow + .04, 0, .105 + z); this.look ? this.look.lerp(want, 1 - Math.exp(-dt * 4)) : this.look = want
-    const dist = (narrow ? 1.85 : 1.2) * (1 + gap * (narrow ? .75 : .35)) * this.zoom; this.far = this.far ? this.far + (dist - this.far) * (1 - Math.exp(-dt * 3)) : dist
-    this.cam.position.set(this.look.x + this.far * .5, -this.far * .78, this.look.z + this.far * .36); this.cam.lookAt(this.look.x, this.look.y, this.look.z + this.lift); this.sun.position.set(this.look.x - .5, -.9, this.look.z + 2.3); this.sun.target.position.copy(this.look)
+    const want = V(slow + .04, this.side, .105 + z); this.look ? this.look.lerp(want, 1 - Math.exp(-dt * 4)) : this.look = want
+    const dist = (narrow ? 1.85 : 1.2) * (1 + gap * (narrow ? 1.25 : .5)) * this.zoom; this.far = this.far ? this.far + (dist - this.far) * (1 - Math.exp(-dt * 3)) : dist
+    this.cam.position.set(this.look.x + this.far * .5, this.look.y - this.far * .78, this.look.z + this.far * .36); this.cam.lookAt(this.look.x, this.look.y, this.look.z + this.lift); this.sun.position.set(this.look.x - .5, -.9, this.look.z + 2.3); this.sun.target.position.copy(this.look)
     this.r.render(this.scene, this.cam)
   }
   tag(k) { const v = new T.Vector3().setFromMatrixPosition(this.ducks[k].head.matrixWorld); v.z += .075; v.project(this.cam); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h] }

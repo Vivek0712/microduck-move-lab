@@ -14,7 +14,7 @@ White is the published walk, yellow is the edited one. All numbers come from sim
 
 ## How it works
 
-![Four steps: find where it fails, edit a few weights, let physics judge, keep it or try again](docs/img/how.svg)
+![Four steps: find where it fails, edit a few weights, let physics judge, keep it or try again](docs/img/how.png)
 
 The idea is from the paper [Large Language Models Can Edit Robot Policies in Weight Space](https://arxiv.org/abs/2612.14417) (EDIT). A move is a short recipe, and `lab/recipe.py` applies it to the weights of [microduck-walk](https://huggingface.co/cagataydev/microduck-walk) v7:
 
@@ -66,7 +66,7 @@ The ramp in the lab is unsolved. We tried 31 edits and none passed.
 | Folder | Contents |
 |---|---|
 | `lab/` | recipes, the weight editor, the situations, the local server, tests, and a journal of every try |
-| `site/` | the page, the blog and our own 3D duck |
+| `site/` | the page, the blog and the MicroDuck 3D model |
 | `film/` | makes the videos from the same recordings |
 | `docs/` | benchmarks, and the rules written before each scored run |
 | `infra/` | what runs microduck.sparrowdecider.com |
@@ -77,4 +77,4 @@ Check a running lab with `.venv/bin/python lab/test_lab.py`. Repeat the scored t
 
 The idea belongs to Sungmin Cho, Jangwon Kim, Jongsoo Lee and Soohee Han. The physics and the first walk are by [cagataycali](https://github.com/cagataycali). The robot is by [Pollen Robotics](https://github.com/pollen-robotics/microduck). [CREDITS.md](CREDITS.md) has the full list, the licences and the citation.
 
-Move Lab is a separate project and none of them endorse it. The code here is MIT. The first walk has no stated licence, so its weights are not in this repository.
+Move Lab is a separate project and none of them endorse it. The code here is MIT. The 3D model and every picture of the duck are by Pollen Robotics, CC BY-NC-SA 4.0, not for commercial use. The first walk has no stated licence, so its weights are not in this repository.
