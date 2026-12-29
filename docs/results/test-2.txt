@@ -1,0 +1,36 @@
+groove   Groove walk                          0.2 100/100 [0.963, 1.0] fell 0
+groove   microduck-walk v7                    0.1 0/100 [0, 0.037] fell 0
+groove   microduck-walk v7                    0.2 0/100 [0, 0.037] fell 0
+groove   microduck-walk v7                    0.3 0/100 [0, 0.037] fell 0
+groove   microduck-walk v7                    0.4 0/100 [0, 0.037] fell 0
+low-bar  Limbo walk                           0.2 100/100 [0.963, 1.0] fell 0
+low-bar  microduck-walk v7                    0.1 0/100 [0, 0.037] fell 0
+low-bar  microduck-walk v7                    0.2 0/100 [0, 0.037] fell 0
+low-bar  microduck-walk v7                    0.3 0/100 [0, 0.037] fell 0
+low-bar  microduck-walk v7                    0.4 0/100 [0, 0.037] fell 0
+motor    Rewired knee                         0.2 100/100 [0.963, 1.0] fell 0
+motor    microduck-walk v7                    0.1 0/100 [0, 0.037] fell 100
+motor    microduck-walk v7                    0.2 0/100 [0, 0.037] fell 100
+motor    microduck-walk v7                    0.3 0/100 [0, 0.037] fell 100
+motor    microduck-walk v7                    0.4 0/100 [0, 0.037] fell 100
+sensor   Trusted hip                          0.2 100/100 [0.963, 1.0] fell 0
+sensor   microduck-walk v7                    0.1 0/100 [0, 0.037] fell 0
+sensor   microduck-walk v7                    0.2 5/100 [0.022, 0.112] fell 0
+sensor   microduck-walk v7                    0.3 14/100 [0.085, 0.221] fell 0
+sensor   microduck-walk v7                    0.4 33/100 [0.246, 0.427] fell 0
+shove    Wide walk                            0.1 97/100 [0.915, 0.99] fell 3
+shove    microduck-walk v7                    0.1 48/100 [0.385, 0.577] fell 52
+shove    microduck-walk v7                    0.2 14/100 [0.085, 0.221] fell 86
+shove    microduck-walk v7                    0.3 15/100 [0.093, 0.233] fell 85
+shove    microduck-walk v7                    0.4 16/100 [0.101, 0.244] fell 84
+shove    koyogi-hf/microduck-policy-run3      0.3 37/100 [0.282, 0.468] fell 63
+shove    cdeplanne/microduck-walk             0.4 32/100 [0.237, 0.417] fell 63
+shove    cdeplanne/microduck-walk2            0.4 32/100 [0.237, 0.417] fell 63
+shove    cdeplanne/microduck-alpha-walking    0.4 32/100 [0.237, 0.417] fell 63
+shove    Nbz-Bread/microduck-walk             0.2 30/100 [0.219, 0.396] fell 54
+sill     High step                            0.2 94/100 [0.875, 0.972] fell 5
+sill     microduck-walk v7                    0.1 13/100 [0.078, 0.21] fell 56
+sill     microduck-walk v7                    0.2 22/100 [0.15, 0.311] fell 70
+sill     microduck-walk v7                    0.3 28/100 [0.201, 0.375] fell 68
+sill     microduck-walk v7                    0.4 20/100 [0.133, 0.289] fell 76
+wall 207

@@ -1,0 +1,108 @@
+Description: Move Lab, microduck.sparrowdecider.com. A static page and a small physics tester with a cost brake.
+Parameters:
+  Image: {Type: String}
+  Name: {Type: String, Default: microduck.sparrowdecider.com}
+  Zone: {Type: String}
+  HourlyStarts: {Type: Number, Default: 6000, Description: More tests than this in an hour switch the tester off until midnight UTC}
+Resources:
+  LabRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]}
+      ManagedPolicyArns: ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"]
+  Lab:
+    Type: AWS::Lambda::Function
+    Properties: {FunctionName: movelab, PackageType: Image, Code: {ImageUri: !Ref Image}, Architectures: [arm64], MemorySize: 1800, Timeout: 28, ReservedConcurrentExecutions: 16, Role: !GetAtt LabRole.Arn}
+  LabLogs: {Type: AWS::Logs::LogGroup, Properties: {LogGroupName: /aws/lambda/movelab, RetentionInDays: 14}}
+  Api: {Type: AWS::ApiGatewayV2::Api, Properties: {Name: movelab, ProtocolType: HTTP}}
+  Link: {Type: AWS::ApiGatewayV2::Integration, Properties: {ApiId: !Ref Api, IntegrationType: AWS_PROXY, IntegrationUri: !GetAtt Lab.Arn, PayloadFormatVersion: "2.0"}}
+  Route: {Type: AWS::ApiGatewayV2::Route, Properties: {ApiId: !Ref Api, RouteKey: "ANY /api/{rest+}", Target: !Sub "integrations/${Link}"}}
+  Stage: {Type: AWS::ApiGatewayV2::Stage, Properties: {ApiId: !Ref Api, StageName: $default, AutoDeploy: true, DefaultRouteSettings: {ThrottlingBurstLimit: 60, ThrottlingRateLimit: 20}}}
+  ApiMay: {Type: AWS::Lambda::Permission, Properties: {Action: "lambda:InvokeFunction", FunctionName: !Ref Lab, Principal: apigateway.amazonaws.com, SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*"}}
+  # Cost brake: too many tests in an hour stop the tester; it comes back at midnight UTC. The page itself stays up.
+  BrakeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]}
+      ManagedPolicyArns: ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"]
+      Policies: [{PolicyName: brake, PolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Action: "lambda:PutFunctionConcurrency", Resource: !GetAtt Lab.Arn}]}}]
+  Brake:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: movelab-brake
+      Runtime: python3.12
+      Architectures: [arm64]
+      Handler: index.go
+      Role: !GetAtt BrakeRole.Arn
+      Code:
+        ZipFile: |
+          import boto3
+          def go(event, _):
+              n = 16 if event.get("open") else 0
+              boto3.client("lambda").put_function_concurrency(FunctionName="movelab", ReservedConcurrentExecutions=n)
+              print("tester allowed at once:", n)
+  Busy:
+    Type: AWS::CloudWatch::Alarm
+    Properties: {AlarmName: movelab-too-many-tests, Namespace: AWS/Lambda, MetricName: Invocations, Dimensions: [{Name: FunctionName, Value: !Ref Lab}], Statistic: Sum, Period: 3600, EvaluationPeriods: 1, Threshold: !Ref HourlyStarts, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!GetAtt Brake.Arn]}
+  BusyMay: {Type: AWS::Lambda::Permission, Properties: {Action: "lambda:InvokeFunction", FunctionName: !Ref Brake, Principal: lambda.alarms.cloudwatch.amazonaws.com, SourceAccount: !Ref "AWS::AccountId", SourceArn: !GetAtt Busy.Arn}}
+  Morning: {Type: AWS::Events::Rule, Properties: {ScheduleExpression: "cron(0 0 * * ? *)", Targets: [{Id: open, Arn: !GetAtt Brake.Arn, Input: '{"open": true}'}]}}
+  MorningMay: {Type: AWS::Lambda::Permission, Properties: {Action: "lambda:InvokeFunction", FunctionName: !Ref Brake, Principal: events.amazonaws.com, SourceArn: !GetAtt Morning.Arn}}
+  Files:
+    Type: AWS::S3::Bucket
+    Properties: {PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}}
+  FilesPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Files
+      PolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Principal: {Service: cloudfront.amazonaws.com}, Action: "s3:GetObject", Resource: !Sub "${Files.Arn}/*", Condition: {StringEquals: {"AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Web}"}}}]}
+  Access: {Type: AWS::CloudFront::OriginAccessControl, Properties: {OriginAccessControlConfig: {Name: movelab-files, OriginAccessControlOriginType: s3, SigningBehavior: always, SigningProtocol: sigv4}}}
+  Cert:
+    Type: AWS::CertificateManager::Certificate
+    Properties: {DomainName: !Ref Name, ValidationMethod: DNS, DomainValidationOptions: [{DomainName: !Ref Name, HostedZoneId: !Ref Zone}]}
+  Folders:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: movelab-folders
+      AutoPublish: true
+      FunctionConfig: {Comment: folder pages, Runtime: cloudfront-js-2.0}
+      FunctionCode: |
+        function handler(e) { var r = e.request; if (r.uri === '/blog') return { statusCode: 301, headers: { location: { value: '/blog/' } } }; if (r.uri.endsWith('/')) r.uri += 'index.html'; return r }
+  Headers:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: movelab-headers
+        SecurityHeadersConfig:
+          ContentSecurityPolicy: {Override: true, ContentSecurityPolicy: "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}
+          ContentTypeOptions: {Override: true}
+          ReferrerPolicy: {Override: true, ReferrerPolicy: strict-origin-when-cross-origin}
+          StrictTransportSecurity: {Override: true, AccessControlMaxAgeSec: 31536000}
+  Web:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Move Lab
+        Aliases: [!Ref Name]
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+        ViewerCertificate: {AcmCertificateArn: !Ref Cert, SslSupportMethod: sni-only, MinimumProtocolVersion: TLSv1.2_2021}
+        Origins:
+          - {Id: files, DomainName: !GetAtt Files.RegionalDomainName, OriginAccessControlId: !Ref Access, S3OriginConfig: {OriginAccessIdentity: ""}}
+          - {Id: api, DomainName: !Sub "${Api}.execute-api.${AWS::Region}.amazonaws.com", CustomOriginConfig: {OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.2]}}
+        DefaultCacheBehavior: {TargetOriginId: files, ViewerProtocolPolicy: redirect-to-https, Compress: true, CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6, ResponseHeadersPolicyId: !Ref Headers, FunctionAssociations: [{EventType: viewer-request, FunctionARN: !GetAtt Folders.FunctionARN}]}
+        CacheBehaviors:
+          - {PathPattern: "/api/*", TargetOriginId: api, ViewerProtocolPolicy: https-only, Compress: true, AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE], CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad, OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac, ResponseHeadersPolicyId: !Ref Headers}
+        CustomErrorResponses: [{ErrorCode: 403, ErrorCachingMinTTL: 5}, {ErrorCode: 404, ErrorCachingMinTTL: 5}]
+  Dns:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref Zone
+      RecordSets:
+        - {Name: !Ref Name, Type: A, AliasTarget: {DNSName: !GetAtt Web.DomainName, HostedZoneId: Z2FDTNDATAQYW2}}
+        - {Name: !Ref Name, Type: AAAA, AliasTarget: {DNSName: !GetAtt Web.DomainName, HostedZoneId: Z2FDTNDATAQYW2}}
+Outputs:
+  Bucket: {Value: !Ref Files}
+  Web: {Value: !Ref Web}
+  ApiUrl: {Value: !GetAtt Api.ApiEndpoint}

@@ -1,0 +1,13 @@
+// node film/render.mjs wide|tall out.mp4 [music.wav] [frame,frame,... for stills]      needs Playwright, Chrome and ffmpeg
+import { createServer } from 'node:http'; import { readFile, mkdir, rm } from 'node:fs/promises'; import { spawnSync } from 'node:child_process'; import path from 'node:path'; import os from 'node:os'
+const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright'), root = path.resolve(import.meta.dirname, '..'), [shape, out, music, only] = process.argv.slice(2), [width, height] = shape === 'tall' ? [1080, 1920] : [1920, 1080]
+const type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' }, web = createServer(async (q, r) => { try { const f = path.join(root, path.normalize(q.url.split('?')[0])); r.setHeader('content-type', type[path.extname(f)] ?? 'application/octet-stream'); r.end(await readFile(f)) } catch { r.statusCode = 404; r.end() } }).listen(0, '127.0.0.1'); await new Promise(r => web.once('listening', r))
+const tmp = path.join(os.tmpdir(), 'reel-' + process.pid); await mkdir(tmp, { recursive: true }); const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu'] })
+const open = async () => { const p = await b.newPage({ viewport: { width, height } }); p.on('pageerror', e => { console.error(e.message); process.exit(1) }); await p.goto(`http://127.0.0.1:${web.address().port}/film/reel.html`); await p.waitForFunction(() => globalThis.ready, null, { timeout: 30000 }); return p }
+const shoot = async (p, n, f) => { await p.evaluate(n => show(n), n); await p.screenshot({ path: f, type: 'jpeg', quality: 94 }) }
+if (only) { const p = await open(); for (const n of only.split(',')) { for (let k = Math.max(0, n - 30); k < n; k++) await p.evaluate(k => show(k), k); await shoot(p, +n, `${out}-${n}.jpg`) } } else {
+  const pages = await Promise.all([1, 2, 3].map(open)), total = await pages[0].evaluate(() => total), size = Math.ceil(total / pages.length)
+  await Promise.all(pages.map(async (p, k) => { for (let n = Math.max(0, k * size - 20); n < Math.min(total, (k + 1) * size); n++) n < k * size ? await p.evaluate(n => show(n), n) : await shoot(p, n, `${tmp}/${String(n).padStart(5, '0')}.jpg`) }))
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', `${tmp}/%05d.jpg`, ...(music ? ['-i', music, '-c:a', 'aac', '-b:a', '160k'] : []), '-t', String(total / 30), '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: 'inherit' }); if (r.status) process.exitCode = 1; console.log(out, total / 30, 's')
+}
+await b.close(); web.close(); await rm(tmp, { recursive: true })

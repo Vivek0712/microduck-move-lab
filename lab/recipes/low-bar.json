@@ -1,7 +1,7 @@
 {
  "format": "duck-move-recipe/1",
  "name": "Limbo walk",
- "about": "Stretches the neck forward, tips the head level and bends the legs, and keeps walking like that.",
+ "about": "Stretches the neck forward, tucks the head under it and bends the legs, and keeps walking like that.",
  "situation": "low-bar",
  "base": "microduck-walk v7",
  "command": [0.2, 0, 0],

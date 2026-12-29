@@ -1,0 +1,78 @@
+# Move Lab
+
+**Give a simulated MicroDuck a new move by editing a few weights of its walk. No training.**
+
+[Open the lab](https://microduck.sparrowdecider.com) | [Read the story](https://microduck.sparrowdecider.com/blog/) | [Benchmarks](docs/BENCHMARKS.md) | [Credits](CREDITS.md)
+
+| | |
+|---|---|
+| ![Limbo walk](docs/img/low-bar.gif) **Limbo walk.** Passes under a bar at 19 cm in 100 of 100 starts. The plain walk: 0. | ![High step](docs/img/sill.gif) **High step.** Steps over a 20 mm sill in 94 of 100. The plain walk: 28. |
+| ![Wide walk](docs/img/shove.gif) **Wide walk.** Survives a 0.6 N s shove in 97 of 100. The plain walk: 48. | ![Rewired knee](docs/img/motor.gif) **Rewired knee.** Walks with one knee motor wired backwards in 100 of 100. The plain walk: 0. |
+| ![Trusted hip](docs/img/sensor.gif) **Trusted hip.** Walks straight with a hip sensor that is 0.5 rad off in 100 of 100. The plain walk: 33. | ![Groove walk](docs/img/groove.gif) **Groove walk.** Nods with every stride in 100 of 100. The plain walk: 0. |
+
+White is the published walk, yellow is the edited one. All numbers come from simulation, 100 random starts each. Nothing here has run on a real duck.
+
+## How it works
+
+![Four steps: find where it fails, edit a few weights, let physics judge, keep it or try again](docs/img/how.svg)
+
+The idea is from the paper [Large Language Models Can Edit Robot Policies in Weight Space](https://arxiv.org/abs/2612.14417) (EDIT). A move is a short recipe, and `lab/recipe.py` applies it to the weights of [microduck-walk](https://huggingface.co/cagataydev/microduck-walk) v7:
+
+```json
+{"op": "pose",  "joint": "left_knee", "add": 0.8}
+{"op": "swing", "joint": "left_knee", "by": 1.6, "around": -0.3}
+{"op": "mix",   "joint": "head_pitch", "from": "left_knee", "by": 0.9}
+{"op": "sense", "input": "angle:left_hip_roll", "add": -0.5}
+```
+
+| Edit | What it does | Weights it changes |
+|---|---|---|
+| `pose` | shifts a joint for the whole walk | the joint's output bias, and the first layer's bias so the network does not fight it |
+| `swing` | makes a joint move more or less | the joint's output row |
+| `mix` | ties one joint to another | adds one output row to another |
+| `sense` | rescales or shifts what the network feels | one input column of the first layer |
+
+An LLM proposes a recipe, reads what ten simulated starts did, and tries again, at most 60 times. The finished move is frozen and scored once on starts it has never seen.
+
+## Run it
+
+```sh
+./start.sh          # then open http://127.0.0.1:8095
+```
+
+It needs [uv](https://docs.astral.sh/uv) and git. The script fetches [Quack](https://github.com/cagataycali/quack-the-microduck), whose rehearsal physics does the judging, and downloads the first walk from its author's page. On your own computer you can also upload any MicroDuck `policy.onnx` and test it.
+
+Make the network file for a move:
+
+```sh
+export QUACK_REPO=$PWD/.quack
+.venv/bin/python lab/build.py lab/recipes/low-bar.json policy.onnx
+```
+
+The result has the usual MicroDuck shape (65 inputs, 15 outputs, memory in and out), so it loads wherever microduck-walk v7 does. Please read "On a real duck" on the site before you try one.
+
+## Make your own move
+
+1. Open the lab and drag the sliders. "Copy a link" puts the whole move in the address.
+2. Or copy the LLM prompt from the page. It tells an assistant about the robot, the edits, the test and the rules.
+3. Send a recipe as a pull request to `lab/recipes/`, with its journal of tries.
+
+The ramp in the lab is unsolved. We tried 33 recipes and none passed.
+
+## What is in here
+
+| Folder | Contents |
+|---|---|
+| `lab/` | recipes, the weight editor, the situations, the local server, tests, and a journal of every try |
+| `site/` | the page, the blog and our own 3D duck |
+| `film/` | makes the videos from the same recordings |
+| `docs/` | benchmarks, and the rules written before each scored run |
+| `infra/` | what runs microduck.sparrowdecider.com |
+
+Check a running lab with `.venv/bin/python lab/test_lab.py`. Repeat the scored test with `.venv/bin/python lab/test.py`.
+
+## Credits
+
+The idea belongs to Sungmin Cho, Jangwon Kim, Jongsoo Lee and Soohee Han. The physics and the first walk are by [cagataycali](https://github.com/cagataycali). The robot is by [Pollen Robotics](https://github.com/pollen-robotics/microduck). [CREDITS.md](CREDITS.md) has the full list, the licences and the citation.
+
+Move Lab is a separate project and none of them endorse it. The code here is MIT. The first walk has no stated licence, so its weights are not in this repository.

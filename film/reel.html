@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:G;src:url(../site/fonts/Gabarito.woff2);font-weight:400 900}@font-face{font-family:A;src:url(../site/fonts/AtkinsonHyperlegible-next.woff2);font-weight:200 800}
+*{box-sizing:border-box;margin:0}body{width:100vw;height:100vh;overflow:hidden;background:#FF8364;color:#17223F;font-family:A}canvas{position:absolute;inset:0;width:100%;height:100%}
+.t{position:absolute;left:5.2vmin;right:5.2vmin;top:5.4vmin}h1{font:800 10.4vmin/1 G;letter-spacing:-.015em;text-wrap:balance}.t p{font-size:4vmin;line-height:1.35;margin-top:2vmin;max-width:24em}
+.b{position:absolute;left:0;right:0;bottom:0;background:#fff;display:flex;gap:6vmin;padding:3vmin 5.2vmin;align-items:center;font-size:3.7vmin;font-weight:600}.b b{font:800 7vmin/1 G}.b div{display:flex;align-items:center;gap:1.8vmin}.b .n{margin-left:auto;font-weight:450;font-size:2.7vmin}.dot{width:3.2vmin;height:3.2vmin;border-radius:50%;border:.5vmin solid #17223F}
+body.tall h1{font-size:12.2vmin}body.tall .t{top:16vmin}body.tall .t p{font-size:5vmin}body.tall .b{flex-wrap:wrap;gap:2.4vmin 5vmin;bottom:0;padding:5vmin 5.2vmin 26vmin;font-size:4.2vmin}body.tall .b b{font-size:8vmin}body.tall .b .n{margin:0;width:100%;font-size:3.5vmin}
+.card{position:absolute;inset:0;padding:8vmin;display:flex;flex-direction:column;justify-content:center;background:#FFD02E}.card h1{font-size:12.5vmin}.card p{font-size:4.2vmin;line-height:1.4;margin-top:3.4vmin;max-width:26em}.card small{font-size:2.9vmin;line-height:1.55;margin-top:6vmin;display:block;max-width:50em}body.tall .card h1{font-size:14vmin}body.tall .card p{font-size:5.4vmin}body.tall .card small{font-size:3.7vmin}
+[hidden]{display:none!important}</style><canvas id="c"></canvas><div class="t" id="t"><h1 id="h"></h1><p id="p"></p></div><div class="b" id="b"></div><div class="card" id="card" hidden></div>
+<script type="module">
+import { Stage, LOOK } from '../site/stage.js'
+const J = u => fetch('../site/' + u).then(r => r.json()), $ = i => document.getElementById(i), tall = innerHeight > innerWidth, FPS = 30; if (tall) document.body.classList.add('tall')
+const [sk, sit, rec, res] = await Promise.all(['skeleton.json', 'data/situations.json', 'data/recipes.json', 'data/results.json'].map(J)), st = new Stage($('c'), sk, { still: true }); st.shift = tall ? 0 : .13; st.zoom = tall ? 1.5 : 1.5; st.lift = tall ? .03 : -.045
+// what, seconds on screen, first second of the recording, speed, line
+const CUT = [['open', 3.2], ['low-bar', 5.6, .9, 1.05, 'The plain walk is 27 cm tall. The new one ducks.'], ['sill', 5, .9, 1, 'Knees and ankles swing further, so the feet clear it.'], ['shove', 5, 3.1, 1, 'Feet further apart, slower steps.'], ['motor', 5, .5, 1, 'Two edits teach the network that one motor turns the wrong way.'],
+  ['sensor', 5, 2, 1.45, 'One edit takes the error off before the network feels it.'], ['groove', 5, 1.6, 1, 'The head follows the left knee.'], ['ramp', 4, 1, 1.4, '33 tries, none of them made it up. This one is open.'], ['end', 5.2]]
+const films = Object.fromEntries(await Promise.all(Object.keys(sit).map(async s => [s, await J(`data/${s}.json`)])))
+await document.fonts.load('800 40px G'); await document.fonts.load('600 40px A')
+let part = -1, starts = CUT.map((c, i) => CUT.slice(0, i).reduce((a, b) => a + b[1], 0)); globalThis.total = Math.round(CUT.reduce((a, b) => a + b[1], 0) * FPS)
+function scene(i) {
+  const [s, len, from, speed, line] = CUT[i], card = s === 'open' || s === 'end'; part = i; $('card').hidden = !card; for (const k of ['t', 'b', 'c']) $(k).hidden = card
+  if (s === 'open') $('card').innerHTML = '<h1>Six new moves for a robot duck, with no training</h1><p>An LLM edited a few weights of a walking network. Physics decided what worked.</p><small>Simulated MicroDuck</small>'
+  if (s === 'end') $('card').innerHTML = '<h1>Make your own move</h1><p><b>microduck.sparrowdecider.com</b></p><small>Simulation only. Idea: EDIT, Cho, Kim, Lee and Han, arXiv 2612.14417. Physics and first walk: Quack and microduck-walk by cagataycali. Robot: MicroDuck by Pollen Robotics. Our own duck drawing. Move Lab is a separate project.</small>'
+  if (card) return; const d = sit[s], r = res[s]; document.body.style.background = LOOK[s][0]; $('h').textContent = d.title; $('p').textContent = line; const f = films[s]; st.set(s, r ? { walk: f.walk, move: f.move } : { walk: f.walk }); st.ducks.move.root.visible = !!r; st.time = from; st.playing = false; for (let k = 0; k < 60; k++) st.frame(.05)
+  $('b').innerHTML = r ? `<div><i class="dot" style="background:#fff"></i>Plain walk <b>${r.walk.passed}</b></div><div><i class="dot" style="background:#FFD02E"></i>${rec[s].name} <b>${r.move.passed}</b></div><div class="n">passed, of 100 simulated starts</div>` : '<div>Your turn <b>0 of 33</b></div>'
+}
+globalThis.show = n => { const t = n / FPS; let i = starts.findLastIndex(x => x <= t + 1e-6); if (i !== part) scene(i); const [s, , from, speed] = CUT[i]; if (from !== undefined) { st.time = Math.min(st.length - .05, from + (t - starts[i]) * speed); st.frame(1 / FPS) } }
+show(0); globalThis.ready = true
+</script>

@@ -17,10 +17,10 @@ Edits, applied in order:
 Joints: {JOINTS}
 Inputs: {INPUTS}
 
-To test one: POST {URL}/api/run with {"recipe": <recipe>, "situation": "{SITUATION}", "n": 10}. It answers {"id": ...}.
-Then GET {URL}/api/jobs/<id>?films=0 until "finished" is true. Look at result.move: passed, fell, touched, and each trial's distance ahead.
-Result.walk is the unedited walk on the same starts.
+To test one start: POST {URL}/api/start with {"recipe": <recipe>, "situation": "{SITUATION}", "seed": 0}. The answer comes after a few seconds.
+"move" is your recipe and "walk" is the unedited walk from the same start: passed, fell, touched, ahead (m), aside (m), nod (degrees). Add "film": true to get the pose at 25 frames a second.
+A try is seeds 0 to 9. Send at most 8 requests at a time.
 
-Rules: at most 60 tests. Change the recipe only; do not change the physics, the situation or the pass rule. Write down every try and its result.
-Ten starts can be luck, so check your best recipe once with "n": 100. If it does not work, say so.
+Rules: at most 60 tries. Change the recipe only; do not change the physics, the situation or the pass rule. Write down every try and its result.
+Ten starts can be luck, so check your best recipe once on 100 seeds you have not used. If it does not work, say so.
 End with the recipe as JSON, what each edit is for, and the result on 100 starts.

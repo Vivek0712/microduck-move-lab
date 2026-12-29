@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use the idea, cite the EDIT paper below. Move Lab is a small independent trial of it.
+title: Move Lab
+authors: [{family-names: Raja, given-names: Vivek}]
+url: https://microduck.sparrowdecider.com
+references:
+  - type: article
+    title: Large Language Models Can Edit Robot Policies in Weight Space
+    authors: [{family-names: Cho, given-names: Sungmin}, {family-names: Kim, given-names: Jangwon}, {family-names: Lee, given-names: Jongsoo}, {family-names: Han, given-names: Soohee}]
+    year: 2026
+    url: https://arxiv.org/abs/2612.14417
