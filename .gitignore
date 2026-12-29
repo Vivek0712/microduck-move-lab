@@ -6,3 +6,4 @@ infra/build/
 .DS_Store
 .quack/
 infra/build-hf/
+.quack-data/
