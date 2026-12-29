@@ -37,5 +37,3 @@ body.over::after{content:"Drop a pack or a recipe";position:fixed;inset:14px;bor
 pre{background:var(--ink);color:#E8EDFA;border-radius:16px;padding:18px 20px;overflow-x:auto;font:15px/1.6 ui-monospace,Menlo,monospace;margin:18px 0 0}footer{background:var(--ink);color:#C9D2E8;padding:52px 0;font-size:16.5px}footer h2{color:#fff;font-size:28px}footer a{color:#fff}
 article{width:min(720px,100% - 40px);margin:auto;padding:56px 0 80px}article h1{font-size:clamp(34px,5vw,54px)}article h2{font-size:31px;margin:52px 0 0}article p,article ul,article ol{margin-top:18px}article figure{margin:34px 0 0}article figcaption{font-size:16px;color:var(--quiet);margin-top:10px}article figure img,article figure video{width:100%;height:auto;border-radius:18px;display:block}.by{color:var(--quiet)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-/* shown once the repository is public */
-.repo{display:none!important}
