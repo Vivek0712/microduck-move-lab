@@ -1,6 +1,6 @@
 # Benchmarks
 
-Simulation only, in Quack's rehearsal physics (commit 583ab98). 95% intervals are Wilson intervals.
+Simulation only, in Quack's rehearsal physics (the files listed in `lab/quack.sha256`, unchanged at Quack commit bfe7abb). 95% intervals are Wilson intervals.
 The rules were written before each scored run: [first](RULE-1.md), [second](RULE-2.md). Raw output: [first](results/test-1.txt), [second](results/test-2.txt).
 
 ## Second test, the current moves
@@ -21,13 +21,13 @@ The best of five published walks on the shove passed 37 of 100 (koyogi-hf/microd
 
 ## First test
 
-| Situation | Move | Passed | Best published walk of 61 | Passed | Result |
+| Situation | Move | Passed | Best published walk of 59 | Passed | Result |
 |---|---|---|---|---|---|
 | Bar at 19 cm | Limbo walk | 100 | zhoumiaosen/microduck-running | 8 | pass |
 | Sill of 20 mm | High step | 92 | DenRakEiw/microduck-kessel-run | 85 | beats its own walk, not clearly the best published one |
 | Shove of 0.6 N s | Wide walk, first version | 56 | koyogi-hf/microduck-policy-run3 | 33 | **failed** the mark of 80 |
 
-The published walks were screened on 10 starts, and the best five went on to 100. Two of the 61 did not run in this physics (apirrone/microduck-footstepnet and apirrone/microduck-footsteps).
+The published walks were screened on 10 starts, and the best five went on to 100. Two more did not run in this physics (apirrone/microduck-footstepnet and apirrone/microduck-footsteps).
 
 ## How far the moves go
 
