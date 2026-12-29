@@ -1,6 +1,6 @@
 # Move Lab
 
-**Give a simulated MicroDuck a new move by editing a few weights of its walk. No training.**
+**Give a simulated MicroDuck a new move with a few one-line edits to its walking network. No training.**
 
 [Open the lab](https://microduck.sparrowdecider.com) | [Read the story](https://microduck.sparrowdecider.com/blog/) | [Benchmarks](docs/BENCHMARKS.md) | [Credits](CREDITS.md)
 
@@ -8,9 +8,9 @@
 |---|---|
 | ![Limbo walk](docs/img/low-bar.gif) **Limbo walk.** Passes under a bar at 19 cm in 100 of 100 starts. The plain walk: 0. | ![High step](docs/img/sill.gif) **High step.** Steps over a 20 mm sill in 94 of 100. The plain walk: 28. |
 | ![Wide walk](docs/img/shove.gif) **Wide walk.** Survives a 0.6 N s shove in 97 of 100. The plain walk: 48. | ![Rewired knee](docs/img/motor.gif) **Rewired knee.** Walks with one knee motor wired backwards in 100 of 100. The plain walk: 0. |
-| ![Trusted hip](docs/img/sensor.gif) **Trusted hip.** Walks straight with a hip sensor that is 0.5 rad off in 100 of 100. The plain walk: 33. | ![Groove walk](docs/img/groove.gif) **Groove walk.** Nods with every stride in 100 of 100. The plain walk: 0. |
+| ![Trusted hip](docs/img/sensor.gif) **Trusted hip.** Walks straight with a hip sensor that is 0.5 rad off in 100 of 100. The plain walk: 33. | ![Groove walk](docs/img/groove.gif) **Groove walk.** Nods with every stride in 100 of 100. The plain walk was never asked to. |
 
-White is the published walk, yellow is the edited one. All numbers come from simulation, 100 random starts each. Nothing here has run on a real duck.
+White is the published walk, yellow is the edited one. All numbers come from simulation, 100 random starts each, with the plain walk at its best of four speeds. Nothing here has run on a real duck.
 
 ## How it works
 
@@ -32,6 +32,8 @@ The idea is from the paper [Large Language Models Can Edit Robot Policies in Wei
 | `mix` | ties one joint to another | adds one output row to another |
 | `sense` | rescales or shifts what the network feels | one input column of the first layer |
 
+These edits shift or rescale what the network takes in and gives out. A whole move changes 129 to 1,153 of roughly 200,000 numbers.
+
 An LLM proposes a recipe, reads what ten simulated starts did, and tries again, at most 60 times. The finished move is frozen and scored once on starts it has never seen.
 
 ## Run it
@@ -49,7 +51,7 @@ export QUACK_REPO=$PWD/.quack
 .venv/bin/python lab/build.py lab/recipes/low-bar.json policy.onnx
 ```
 
-The result has the usual MicroDuck shape (65 inputs, 15 outputs, memory in and out), so it loads wherever microduck-walk v7 does. Please read "On a real duck" on the site before you try one.
+The result has the usual MicroDuck shape (65 inputs, 15 outputs, memory in and out), so it loads wherever microduck-walk v7 does. Read "On a real duck" on the site before you try one, and never load Rewired knee or Trusted hip on a healthy duck: they would cause the fault they are made for.
 
 ## Make your own move
 
@@ -57,7 +59,7 @@ The result has the usual MicroDuck shape (65 inputs, 15 outputs, memory in and o
 2. Or copy the LLM prompt from the page. It tells an assistant about the robot, the edits, the test and the rules.
 3. Send a recipe as a pull request to `lab/recipes/`, with its journal of tries.
 
-The ramp in the lab is unsolved. We tried 33 recipes and none passed.
+The ramp in the lab is unsolved. We tried 31 edits and none passed.
 
 ## What is in here
 

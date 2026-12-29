@@ -8,6 +8,6 @@ const shoot = async (p, n, f) => { await p.evaluate(n => show(n), n); await p.sc
 if (only) { const p = await open(); for (const n of only.split(',')) { for (let k = Math.max(0, n - 30); k < n; k++) await p.evaluate(k => show(k), k); await shoot(p, +n, `${out}-${n}.jpg`) } } else {
   const pages = await Promise.all([1, 2, 3].map(open)), total = await pages[0].evaluate(() => total), size = Math.ceil(total / pages.length)
   await Promise.all(pages.map(async (p, k) => { for (let n = Math.max(0, k * size - 20); n < Math.min(total, (k + 1) * size); n++) n < k * size ? await p.evaluate(n => show(n), n) : await shoot(p, n, `${tmp}/${String(n).padStart(5, '0')}.jpg`) }))
-  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', `${tmp}/%05d.jpg`, ...(music ? ['-i', music, '-c:a', 'aac', '-b:a', '160k'] : []), '-t', String(total / 30), '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: 'inherit' }); if (r.status) process.exitCode = 1; console.log(out, total / 30, 's')
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', `${tmp}/%05d.jpg`, ...(music ? ['-i', music, '-c:a', 'aac', '-b:a', '160k'] : []), '-t', String(total / 30), '-c:v', 'libx264', '-crf', '27', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: 'inherit' }); if (r.status) process.exitCode = 1; console.log(out, total / 30, 's')
 }
 await b.close(); web.close(); await rm(tmp, { recursive: true })

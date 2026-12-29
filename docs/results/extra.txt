@@ -1,0 +1,28 @@
+50 starts each, simulation only. The plain walk runs at the speed that did best in the second test. Seed 2589580278988134148
+groove   half the grip     Groove walk 50/50   plain walk 0/50
+groove   battery at 6.4 V  Groove walk 50/50   plain walk 0/50
+low-bar  18 cm             Limbo walk 50/50   plain walk 0/50
+low-bar  17 cm             Limbo walk 50/50   plain walk 0/50
+low-bar  16 cm             Limbo walk 50/50   plain walk 0/50
+low-bar  15 cm             Limbo walk 23/50   plain walk 0/50
+low-bar  half the grip     Limbo walk 39/50   plain walk 0/50
+low-bar  battery at 6.4 V  Limbo walk 49/50   plain walk 0/50
+motor    half the grip     Rewired knee 50/50   plain walk 0/50
+motor    battery at 6.4 V  Rewired knee 50/50   plain walk 0/50
+sensor   +0.3 rad          Trusted hip 44/50   plain walk 41/50
+sensor   no fault          Trusted hip 7/50   plain walk 47/50
+sensor   half the grip     Trusted hip 50/50   plain walk 6/50
+sensor   battery at 6.4 V  Trusted hip 50/50   plain walk 24/50
+shove    0.4 N s           Wide walk 50/50   plain walk 39/50
+shove    0.8 N s           Wide walk 31/50   plain walk 15/50
+shove    1.0 N s           Wide walk 19/50   plain walk 4/50
+shove    half the grip     Wide walk 47/50   plain walk 50/50
+shove    battery at 6.4 V  Wide walk 43/50   plain walk 15/50
+sill     16 mm             High step 49/50   plain walk 28/50
+sill     25 mm             High step 33/50   plain walk 4/50
+sill     30 mm             High step 15/50   plain walk 0/50
+sill     half the grip     High step 47/50   plain walk 13/50
+sill     battery at 6.4 V  High step 47/50   plain walk 6/50
+Limbo walk, 100 starts: head on the floor in 5.6% of control steps on average, 2.0 to 17.1%, in 100 of 100 starts
+plain walk at 0.2 m/s, 100 starts: feet lift 13.1 mm on average, 12.6 to 13.6
+wall 227

@@ -3,7 +3,7 @@ import json, math, os, pathlib, sys
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np
 
-QUACK = pathlib.Path(os.environ.get("QUACK_REPO") or pathlib.Path.home() / "c2microduck/quack-the-microduck").expanduser()
+QUACK = pathlib.Path(os.environ.get("QUACK_REPO") or pathlib.Path(__file__).resolve().parent.parent / ".quack").expanduser()
 sys.path.insert(0, str(QUACK)); sys.dont_write_bytecode = True
 from app import rehearse as q  # noqa: E402
 import mujoco  # noqa: E402
@@ -12,7 +12,7 @@ BAR_X, SILL_X = .45, .40
 SITUATIONS = {
     "low-bar": dict(title="A bar at 19 cm", text="A bar hangs across the way with 19 cm under it. A walking MicroDuck is 27 to 28 cm tall.", seconds=14,
                     passed="Goes 25 cm past the bar without touching it or falling, and is upright at the end.", height=.19),
-    "sill": dict(title="A door sill of 20 mm", text="A sill 20 mm high and 3 cm long lies across the way. The walk lifts its feet about 15 mm.", seconds=12,
+    "sill": dict(title="A door sill of 20 mm", text="A sill 20 mm high and 3 cm long lies across the way. The walk lifts its feet about 13 mm.", seconds=12,
                  passed="Both feet get 15 cm past the sill without a fall, and the duck is upright at the end.", height=.02),
     "shove": dict(title="A shove from the side", text="While it walks, the duck is shoved from the left or right with 0.6 N s, at a random moment of its step.", seconds=8,
                   passed="Does not fall, and goes at least 40 cm forward in the 8 s.", size=.6),
@@ -21,10 +21,11 @@ SITUATIONS = {
     "motor": dict(title="A knee wired backwards", text="From the first step, the left knee motor turns the opposite way to what the network asks.", seconds=8,
                   passed="Walks at least 1 m forward in 8 s, ends within 30 cm of the line, and does not fall.", joint=3),
     "ramp": dict(title="A ramp", text="The floor climbs at 12 degrees.", seconds=10, passed="Walks at least 80 cm up the ramp in 10 s and does not fall.", degrees=12.),
-    "groove": dict(title="Nod to the beat", text="Walk and nod the head with every step. No published walk was asked to dance.", seconds=8,
+    "groove": dict(title="Nod to the beat", text="Walk and nod the head with every step. The plain walk was never asked to.", seconds=8,
                    passed="Nods at least 25 degrees up and down within a second, walks at least 80 cm and does not fall.", nod=25.),
 }
 FAULTS = ("sensor", "motor")
+BEST = {"low-bar": .2, "sill": .3, "shove": .1, "sensor": .4, "motor": .2, "ramp": .2, "groove": .2}     # the plain walk's best forward speed of 0.1 to 0.4 m/s in docs/results/test-2.txt
 
 
 def rot(w):
@@ -49,6 +50,10 @@ class World:
             mujoco.mj_setConst(d.model, d.data); mujoco.mj_resetDataKeyframe(d.model, d.data, 0)
             d.data.qpos[2], d.data.qpos[d.at[:, 0]] = .12, d.home
             self.things, self.thing = [dict(at=[x, 0, z], half=list(half))], d.model.geom("thing").id
+        if s.get("grip"):
+            d.model.geom_friction[:, 0] *= s["grip"]
+        if s.get("volts"):
+            d.servos.volts = s["volts"]
         yaw = rng.uniform(-1, 1) * math.radians(4)
         d.data.qpos[3:7] = [math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]
         self.up = np.array([0., 0, 1])                       # away from the floor

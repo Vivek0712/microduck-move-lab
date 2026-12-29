@@ -12,16 +12,16 @@ const J = u => fetch('../site/' + u).then(r => r.json()), $ = i => document.getE
 const [sk, sit, rec, res] = await Promise.all(['skeleton.json', 'data/situations.json', 'data/recipes.json', 'data/results.json'].map(J)), st = new Stage($('c'), sk, { still: true }); st.shift = tall ? 0 : .13; st.zoom = tall ? 1.5 : 1.5; st.lift = tall ? .03 : -.045
 // what, seconds on screen, first second of the recording, speed, line
 const CUT = [['open', 3.2], ['low-bar', 5.6, .9, 1.05, 'The plain walk is 27 cm tall. The new one ducks.'], ['sill', 5, .9, 1, 'Knees and ankles swing further, so the feet clear it.'], ['shove', 5, 3.1, 1, 'Feet further apart, slower steps.'], ['motor', 5, .5, 1, 'Two edits teach the network that one motor turns the wrong way.'],
-  ['sensor', 5, 2, 1.45, 'One edit takes the error off before the network feels it.'], ['groove', 5, 1.6, 1, 'The head follows the left knee.'], ['ramp', 4, 1, 1.4, '33 tries, none of them made it up. This one is open.'], ['end', 5.2]]
+  ['sensor', 5, 2, 1.45, 'One edit takes a known error off before the network feels it.'], ['groove', 5, 1.6, 1, 'The head follows the left knee.'], ['ramp', 4, 1, 1.4, '31 edits, none of them made it up. This one is open.'], ['end', 5.2]]
 const films = Object.fromEntries(await Promise.all(Object.keys(sit).map(async s => [s, await J(`data/${s}.json`)])))
 await document.fonts.load('800 40px G'); await document.fonts.load('600 40px A')
 let part = -1, starts = CUT.map((c, i) => CUT.slice(0, i).reduce((a, b) => a + b[1], 0)); globalThis.total = Math.round(CUT.reduce((a, b) => a + b[1], 0) * FPS)
 function scene(i) {
   const [s, len, from, speed, line] = CUT[i], card = s === 'open' || s === 'end'; part = i; $('card').hidden = !card; for (const k of ['t', 'b', 'c']) $(k).hidden = card
-  if (s === 'open') $('card').innerHTML = '<h1>Six new moves for a robot duck, with no training</h1><p>An LLM edited a few weights of a walking network. Physics decided what worked.</p><small>Simulated MicroDuck</small>'
+  if (s === 'open') $('card').innerHTML = '<h1>Six new moves for a robot duck, with no training</h1><p>An LLM made a few one-line edits to a walking network. Physics decided what worked.</p><small>Simulated MicroDuck</small>'
   if (s === 'end') $('card').innerHTML = '<h1>Make your own move</h1><p><b>microduck.sparrowdecider.com</b></p><small>Simulation only. Idea: EDIT, Cho, Kim, Lee and Han, arXiv 2612.14417. Physics and first walk: Quack and microduck-walk by cagataycali. Robot: MicroDuck by Pollen Robotics. Our own duck drawing. Move Lab is a separate project.</small>'
   if (card) return; const d = sit[s], r = res[s]; document.body.style.background = LOOK[s][0]; $('h').textContent = d.title; $('p').textContent = line; const f = films[s]; st.set(s, r ? { walk: f.walk, move: f.move } : { walk: f.walk }); st.ducks.move.root.visible = !!r; st.time = from; st.playing = false; for (let k = 0; k < 60; k++) st.frame(.05)
-  $('b').innerHTML = r ? `<div><i class="dot" style="background:#fff"></i>Plain walk <b>${r.walk.passed}</b></div><div><i class="dot" style="background:#FFD02E"></i>${rec[s].name} <b>${r.move.passed}</b></div><div class="n">passed, of 100 simulated starts</div>` : '<div>Your turn <b>0 of 33</b></div>'
+  $('b').innerHTML = r ? `<div><i class="dot" style="background:#fff"></i>Plain walk <b>${r.walk.passed}</b></div><div><i class="dot" style="background:#FFD02E"></i>${rec[s].name} <b>${r.move.passed}</b></div><div class="n">passed, of 100 simulated starts. Plain walk at its best speed</div>` : '<div>Your turn <b>0 of 31</b></div>'
 }
 globalThis.show = n => { const t = n / FPS; let i = starts.findLastIndex(x => x <= t + 1e-6); if (i !== part) scene(i); const [s, , from, speed] = CUT[i]; if (from !== undefined) { st.time = Math.min(st.length - .05, from + (t - starts[i]) * speed); st.frame(1 / FPS) } }
 show(0); globalThis.ready = true

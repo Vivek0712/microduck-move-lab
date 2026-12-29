@@ -19,6 +19,8 @@ BASES = {"microduck-walk v7": dict(repo="cagataydev/microduck-walk", sha="6a14fe
                                    sha256="3f6f7baf71c3516b3d999e736dd1bcf6797b894ecc6520dfc830163849224695")}
 OPS = {"pose": {"joint", "add"}, "swing": {"joint", "by", "around"}, "mix": {"joint", "from", "by"}, "sense": {"input", "add", "by"}}
 
+KEYS = {"format", "name", "about", "situation", "base", "command", "edits", "made_by"}
+
 
 class Bad(ValueError):
     pass
@@ -42,12 +44,17 @@ def base_bytes(name):
 def check(r):
     if not isinstance(r, dict) or r.get("format") != "duck-move-recipe/1":
         raise Bad("this is not a duck-move-recipe/1 file")
-    if r.get("base") not in BASES:
+    if set(r) - KEYS:
+        raise Bad("unknown field: " + ", ".join(sorted(map(str, set(r) - KEYS)))[:80])
+    for k, most in (("about", 400), ("situation", 20), ("made_by", 80)):
+        if k in r and not (isinstance(r[k], str) and len(r[k]) <= most):
+            raise Bad(f"{k}: a text of at most {most} characters")
+    if not isinstance(r.get("base"), str) or r["base"] not in BASES:
         raise Bad("unknown base walk; known: " + ", ".join(BASES))
     name = r.get("name")
     if not isinstance(name, str) or not 1 <= len(name) <= 40:
         raise Bad("name: 1 to 40 characters")
-    number = lambda v, hi: type(v) in (int, float) and math.isfinite(v) and abs(v) <= hi
+    number = lambda v, hi: type(v) in (int, float) and -hi <= v <= hi
     c = r.get("command")
     if not (isinstance(c, list) and len(c) == 3 and all(number(v, 1.5) for v in c)):
         raise Bad("command: [forward m/s, left m/s, turn rad/s]")
@@ -55,11 +62,11 @@ def check(r):
     if not isinstance(edits, list) or len(edits) > 60:
         raise Bad("edits: a list of at most 60")
     for i, e in enumerate(edits, 1):
-        if not isinstance(e, dict) or e.get("op") not in OPS or set(e) - {"op", "why"} - OPS[e["op"]]:
+        if not isinstance(e, dict) or not isinstance(e.get("op"), str) or e["op"] not in OPS or set(e) - {"op", "why"} - OPS[e["op"]] or not isinstance(e.get("why", ""), str) or len(e.get("why", "")) > 200:
             raise Bad(f"edit {i}: op must be one of {', '.join(OPS)}, with only its own fields")
         for k in OPS[e["op"]]:
             v = e.get(k, 0 if k in ("add", "around") else 1 if e["op"] == "sense" and k == "by" else None)
-            ok = v in JOINTS if k in ("joint", "from") else v in INPUTS if k == "input" else number(v, 5)
+            ok = isinstance(v, str) and v in (INPUTS if k == "input" else JOINTS) if k in ("joint", "from", "input") else number(v, 5)
             if not ok:
                 raise Bad(f"edit {i}: {k} is missing or out of range")
     return r

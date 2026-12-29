@@ -3,29 +3,33 @@ Parameters:
   Image: {Type: String}
   Name: {Type: String, Default: microduck.sparrowdecider.com}
   Zone: {Type: String}
-  HourlyStarts: {Type: Number, Default: 6000, Description: More tests than this in an hour switch the tester off until midnight UTC}
+  Salt: {Type: String, NoEcho: true}
+  HourlySeconds: {Type: Number, Default: 10000, Description: More seconds of testing than this in an hour switch the tester off until it has calmed down}
+  HourlyVideo: {Type: Number, Default: 30000000000, Description: More bytes of video than this in an hour remove the videos until the next deploy}
 Resources:
   LabRole:
     Type: AWS::IAM::Role
     Properties:
       AssumeRolePolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]}
       ManagedPolicyArns: ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"]
+      Policies: [{PolicyName: count, PolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Action: "dynamodb:UpdateItem", Resource: !GetAtt Count.Arn}]}}]
+  Count: {Type: AWS::DynamoDB::Table, Properties: {BillingMode: PAY_PER_REQUEST, AttributeDefinitions: [{AttributeName: who, AttributeType: S}], KeySchema: [{AttributeName: who, KeyType: HASH}], TimeToLiveSpecification: {AttributeName: gone, Enabled: true}}}
   Lab:
     Type: AWS::Lambda::Function
-    Properties: {FunctionName: movelab, PackageType: Image, Code: {ImageUri: !Ref Image}, Architectures: [arm64], MemorySize: 1800, Timeout: 28, ReservedConcurrentExecutions: 16, Role: !GetAtt LabRole.Arn}
+    Properties: {FunctionName: movelab, PackageType: Image, Code: {ImageUri: !Ref Image}, Architectures: [arm64], MemorySize: 1800, Timeout: 28, ReservedConcurrentExecutions: 16, Role: !GetAtt LabRole.Arn, Environment: {Variables: {TABLE: !Ref Count, SALT: !Ref Salt}}}
   LabLogs: {Type: AWS::Logs::LogGroup, Properties: {LogGroupName: /aws/lambda/movelab, RetentionInDays: 14}}
   Api: {Type: AWS::ApiGatewayV2::Api, Properties: {Name: movelab, ProtocolType: HTTP}}
   Link: {Type: AWS::ApiGatewayV2::Integration, Properties: {ApiId: !Ref Api, IntegrationType: AWS_PROXY, IntegrationUri: !GetAtt Lab.Arn, PayloadFormatVersion: "2.0"}}
   Route: {Type: AWS::ApiGatewayV2::Route, Properties: {ApiId: !Ref Api, RouteKey: "ANY /api/{rest+}", Target: !Sub "integrations/${Link}"}}
   Stage: {Type: AWS::ApiGatewayV2::Stage, DependsOn: Route, Properties: {ApiId: !Ref Api, StageName: $default, AutoDeploy: true, DefaultRouteSettings: {ThrottlingBurstLimit: 200, ThrottlingRateLimit: 100}, RouteSettings: {"ANY /api/{rest+}": {ThrottlingBurstLimit: 60, ThrottlingRateLimit: 20}}}}
   ApiMay: {Type: AWS::Lambda::Permission, Properties: {Action: "lambda:InvokeFunction", FunctionName: !Ref Lab, Principal: apigateway.amazonaws.com, SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*"}}
-  # Cost brake: too many tests in an hour stop the tester; it comes back at midnight UTC. The page itself stays up.
+  # Cost brake. Too much testing in an hour stops the tester, and it is tried again every hour. Too much video removes the videos. The page stays up.
   BrakeRole:
     Type: AWS::IAM::Role
     Properties:
       AssumeRolePolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]}
       ManagedPolicyArns: ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"]
-      Policies: [{PolicyName: brake, PolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Action: "lambda:PutFunctionConcurrency", Resource: !GetAtt Lab.Arn}]}}]
+      Policies: [{PolicyName: brake, PolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Action: "lambda:PutFunctionConcurrency", Resource: !GetAtt Lab.Arn}, {Effect: Allow, Action: "cloudwatch:DescribeAlarms", Resource: "*"}, {Effect: Allow, Action: "s3:DeleteObject", Resource: !Sub "${Files.Arn}/media/*.mp4"}]}}]
   Brake:
     Type: AWS::Lambda::Function
     Properties:
@@ -33,24 +37,36 @@ Resources:
       Runtime: python3.12
       Architectures: [arm64]
       Handler: index.go
+      Timeout: 20
       Role: !GetAtt BrakeRole.Arn
+      Environment: {Variables: {FILES: !Ref Files}}
       Code:
         ZipFile: |
+          import os
           import boto3
           def go(event, _):
-              n = 16 if event.get("open") else 0
+              name = event.get("alarmData", {}).get("alarmName", "")
+              if name == "movelab-too-much-video":
+                  for f in ("reel-16x9", "reel-9x16"): boto3.client("s3").delete_object(Bucket=os.environ["FILES"], Key=f"media/{f}.mp4")
+                  return print("videos removed")
+              busy = boto3.client("cloudwatch").describe_alarms(AlarmNames=["movelab-too-many-tests"])["MetricAlarms"][0]["StateValue"] == "ALARM"
+              n = 0 if name or busy else 16
               boto3.client("lambda").put_function_concurrency(FunctionName="movelab", ReservedConcurrentExecutions=n)
-              print("tester allowed at once:", n)
+              print("tests allowed at once:", n)
   Busy:
     Type: AWS::CloudWatch::Alarm
-    Properties: {AlarmName: movelab-too-many-tests, Namespace: AWS/Lambda, MetricName: Invocations, Dimensions: [{Name: FunctionName, Value: !Ref Lab}], Statistic: Sum, Period: 3600, EvaluationPeriods: 1, Threshold: !Ref HourlyStarts, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!GetAtt Brake.Arn]}
+    Properties: {AlarmName: movelab-too-many-tests, ComparisonOperator: GreaterThanThreshold, EvaluationPeriods: 1, Threshold: !Ref HourlySeconds, TreatMissingData: notBreaching, AlarmActions: [!GetAtt Brake.Arn], Metrics: [{Id: s, Expression: m / 1000, ReturnData: true}, {Id: m, ReturnData: false, MetricStat: {Stat: Sum, Period: 3600, Metric: {Namespace: AWS/Lambda, MetricName: Duration, Dimensions: [{Name: FunctionName, Value: !Ref Lab}]}}}]}
+  Heavy:
+    Type: AWS::CloudWatch::Alarm
+    Properties: {AlarmName: movelab-too-much-video, Namespace: AWS/S3, MetricName: BytesDownloaded, Dimensions: [{Name: BucketName, Value: !Ref Files}, {Name: FilterId, Value: media}], Statistic: Sum, Period: 3600, EvaluationPeriods: 1, Threshold: !Ref HourlyVideo, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!GetAtt Brake.Arn]}
   BusyMay: {Type: AWS::Lambda::Permission, Properties: {Action: "lambda:InvokeFunction", FunctionName: !Ref Brake, Principal: lambda.alarms.cloudwatch.amazonaws.com, SourceAccount: !Ref "AWS::AccountId", SourceArn: !GetAtt Busy.Arn}}
-  Morning: {Type: AWS::Events::Rule, Properties: {ScheduleExpression: "cron(0 0 * * ? *)", Targets: [{Id: open, Arn: !GetAtt Brake.Arn, Input: '{"open": true}'}]}}
-  MorningMay: {Type: AWS::Lambda::Permission, Properties: {Action: "lambda:InvokeFunction", FunctionName: !Ref Brake, Principal: events.amazonaws.com, SourceArn: !GetAtt Morning.Arn}}
+  HeavyMay: {Type: AWS::Lambda::Permission, Properties: {Action: "lambda:InvokeFunction", FunctionName: !Ref Brake, Principal: lambda.alarms.cloudwatch.amazonaws.com, SourceAccount: !Ref "AWS::AccountId", SourceArn: !GetAtt Heavy.Arn}}
+  Hourly: {Type: AWS::Events::Rule, Properties: {ScheduleExpression: rate(1 hour), Targets: [{Id: open, Arn: !GetAtt Brake.Arn, Input: "{}"}]}}
+  HourlyMay: {Type: AWS::Lambda::Permission, Properties: {Action: "lambda:InvokeFunction", FunctionName: !Ref Brake, Principal: events.amazonaws.com, SourceArn: !GetAtt Hourly.Arn}}
   # The page: files from a private bucket, sent by a small function. Videos go out by a short-lived link to the bucket.
   Files:
     Type: AWS::S3::Bucket
-    Properties: {PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}}
+    Properties: {PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}, MetricsConfigurations: [{Id: media, Prefix: media/}]}
   PageRole:
     Type: AWS::IAM::Role
     Properties:
@@ -85,7 +101,7 @@ Resources:
               if path == "blog": return {"statusCode": 301, "headers": {"location": "/blog/"}}
               if not path or path.endswith("/"): path += "index.html"
               end = path.rsplit(".", 1)[-1]
-              if end == "mp4": return {"statusCode": 302, "headers": {**SAFE, "cache-control": "no-store", "location": s3.generate_presigned_url("get_object", Params={"Bucket": B, "Key": path}, ExpiresIn=3600)}}
+              if end == "mp4": return {"statusCode": 302, "headers": {**SAFE, "cache-control": "no-store", "location": s3.generate_presigned_url("get_object", Params={"Bucket": B, "Key": path}, ExpiresIn=300)}}
               if path not in kept or time.time() - kept[path][0] > 60:
                   try: data = s3.get_object(Bucket=B, Key=path)["Body"].read()
                   except s3.exceptions.ClientError: return {"statusCode": 404, "headers": {**SAFE, "content-type": TYPES["txt"]}, "body": "There is no page here."}
