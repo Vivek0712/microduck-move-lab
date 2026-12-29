@@ -2,9 +2,10 @@ import { Stage, LOOK, readDuck } from './stage.js'
 const $ = id => document.getElementById(id), json = async u => { const r = await fetch(u); if (!r.ok) throw Error('Could not load ' + u); return r.json() }
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
 const [situations, recipes, results, info] = await Promise.all(['data/situations.json', 'data/recipes.json', 'data/results.json', 'data/lab.json'].map(json)), hosted = !['127.0.0.1', 'localhost'].includes(location.hostname)
-let stage = null, now = null, recipe = null, policy = null, last = null, busy = false, token = 0
+globalThis.moveLab = { stage: null }; let stage = null, now = null, recipe = null, policy = null, last = null, busy = false, token = 0
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-try { stage = new Stage($('canvas'), await readDuck('vendor/microduck/duck.bin')) } catch { $('canvas').replaceWith(el('p', { className: 'wrap', textContent: 'This browser cannot draw 3D. The tests below still work.' })); $('play').hidden = true }
+let waiting = null
+readDuck('vendor/microduck/duck.bin').then(d => { stage = moveLab.stage = new Stage($('canvas'), d); if (waiting) play(waiting) }).catch(() => { $('canvas').replaceWith(el('p', { className: 'wrap', textContent: 'The 3D view could not load here. The tests below still work.' })); $('play').hidden = true })
 
 let before = performance.now(), seen = true; new IntersectionObserver(e => seen = e[0].isIntersecting).observe($('stage'))
 function tick(t) {
@@ -22,7 +23,7 @@ async function api(path, body, raw) {
   if (!r.ok) throw Error((await r.json().catch(() => ({}))).error ?? (r.status === 429 ? 'The lab is busy. Try again in a minute.' : 'The lab did not answer. Try again.')); return r
 }
 // ---- what is being shown
-function play(films) { if (stage) { stage.set(now, films); stage.time = calm ? stage.length * .45 : 0; stage.playing = !calm } }
+function play(films) { waiting = films; if (stage) { stage.set(now, films); stage.time = calm ? stage.length * .45 : 0; stage.playing = !calm } }
 async function pick(s, mine) {
   const t = ++token; now = s; last = null; const d = situations[s], [sky, lane] = LOOK[s]; document.documentElement.style.setProperty('--sky', sky); document.documentElement.style.setProperty('--lane', lane)
   for (const b of $('picks').children) b.setAttribute('aria-pressed', b.dataset.s === s)
@@ -92,4 +93,4 @@ const bar = (r, c) => { const d = el('td', { className: 'n' }); d.append(el('spa
 $('table').append(...Object.entries(situations).map(([s, d]) => { const r = results[s], t = el('tr', {}, el('td', {}, el('b', { textContent: d.title }), el('br'), r ? recipes[s].name : 'No move yet')); r ? t.append(bar(r.move, ''), bar(r.walk, 'w')) : t.append(el('td', { className: 'n', textContent: '0 of 31 edits worked', colSpan: 2 })); return t }))
 $('grid').innerHTML = Array.from({ length: 20 }, (_, i) => { const x = 33 + i % 5 * 42, y = 18 + Math.floor(i / 5) * 35; return [7, 13].includes(i) ? `<rect x="${x + 1.5}" y="${y + 1.5}" width="25" height="25" rx="7" fill="none" stroke="#C2213F" stroke-width="4"/>` : `<rect x="${x}" y="${y}" width="28" height="28" rx="8" fill="#0C7F68"/>` }).join('')
 async function hash() { const h = location.hash.slice(1); if (h.startsWith('move=')) try { const r = unpack(h.slice(5)); if (r?.format !== 'duck-move-recipe/1' || !Array.isArray(r.edits) || !Array.isArray(r.command) || !r.edits.every(e => typeof e === 'object' && e) || r.edits.length > 60 || typeof r.name !== 'string' || r.name.length > 40 || String(r.about ?? '').length > 400) throw 0; return await load(r, `Loaded ${String(r.name).slice(0, 40)} from the link. Now test it.`) } catch { await pick('low-bar'); return say('That link does not hold a move.', true) } if (Object.hasOwn(situations, h)) return pick(h); if (!now) return pick('low-bar') }
-addEventListener('hashchange', () => { if (!$(location.hash.slice(1))) hash() }); hash(); globalThis.moveLab = { stage, ready: true }
+addEventListener('hashchange', () => { if (!$(location.hash.slice(1))) hash() }); hash()

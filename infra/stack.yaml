@@ -105,7 +105,7 @@ Resources:
               if path not in kept or time.time() - kept[path][0] > 60:
                   try: data = s3.get_object(Bucket=B, Key=path)["Body"].read()
                   except s3.exceptions.ClientError: return {"statusCode": 404, "headers": {**SAFE, "content-type": TYPES["txt"]}, "body": "There is no page here."}
-                  kept[path] = time.time(), data, gzip.compress(data) if end in ("html", "css", "js", "json", "svg", "txt") else None
+                  kept[path] = time.time(), data, gzip.compress(data) if end in ("html", "css", "js", "json", "svg", "txt", "md", "bin") else None
               _, data, small = kept[path]; head = {**SAFE, "content-type": TYPES.get(end, "application/octet-stream"), "cache-control": "public, max-age=" + ("604800" if path.startswith(("fonts/", "vendor/")) else "300"), "vary": "accept-encoding"}
               if small and "gzip" in event["headers"].get("accept-encoding", ""): data = small; head["content-encoding"] = "gzip"
               return {"statusCode": 200, "headers": head, "body": base64.b64encode(data).decode(), "isBase64Encoded": True}
