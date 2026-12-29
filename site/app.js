@@ -72,7 +72,7 @@ async function run() {
   const one = async i => { const x = await (await api('start', { ...(policy ? { policy, command: sent.command } : { recipe: sent }), situation: now, level, seed: seeds[i], film: i === 0 })).json(); if (here !== token) return; if (x.move.error) throw Error('This network does not run: ' + x.move.error); done++; sha = x.policy_sha256
     for (const k of ['walk', 'move']) { sum[k].passed += x[k].passed; sum[k].fell += x[k].fell; const c = $(k + 'Cells').children[i]; if (c) c.className = x[k].passed ? 'p' : 'f'; $(k + 'Num').replaceChildren(String(sum[k].passed), el('small', { textContent: ' of ' + done })) } if (i === 0) play({ walk: x.walk, move: x.move }) }
   try { let next = 0; await Promise.all(Array.from({ length: info?.hosted ? 8 : 4 }, async () => { while (next < el20 && !wrong && here === token) { const i = next++; try { await one(i) } catch (e) { try { if (/busy|did not answer|fetch/i.test(e.message)) { await new Promise(r => setTimeout(r, 1500 + Math.random() * 1500)); await one(i) } else throw e } catch (e) { wrong ??= e } } } })); if (wrong) throw wrong
-    if (here === token) { last = { recipe: JSON.stringify(sent), result: { situation: now, level, n: el20, seeds, ...sum } }; say(`Done. The stage shows the first of these starts.`) } }
+    if (here === token) { last = { recipe: JSON.stringify(sent), result: { situation: now, level, n: el20, seeds, ...sum } }; say(`Done. Scroll up to watch the first of these starts.`) } }
   catch (e) { say(e.message === 'Failed to fetch' ? 'The lab did not answer. Try again.' : e.message, true) } finally { busy = false; $('run').disabled = false }
 }
 $('run').onclick = run; $('play').onclick = () => { if (stage) { stage.time = 0; stage.playing = true; stage.look = null } }
