@@ -1,0 +1,6 @@
+lab/cache/
+__pycache__/
+.venv/
+node_modules/
+infra/build/
+.DS_Store

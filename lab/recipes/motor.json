@@ -1,0 +1,13 @@
+{
+ "format": "duck-move-recipe/1",
+ "name": "Rewired knee",
+ "about": "Tells the backwards motor the opposite, and turns its memory of that motor around too.",
+ "situation": "motor",
+ "base": "microduck-walk v7",
+ "command": [0.2, 0, 0.0],
+ "edits": [
+  {"op": "swing", "joint": "left_knee", "by": -1.0, "around": 0.0},
+  {"op": "sense", "input": "last:left_knee", "by": -1.0}
+ ],
+ "made_by": "Claude Opus 5.6, try 2"
+}

@@ -1,0 +1,19 @@
+{
+ "format": "duck-move-recipe/1",
+ "name": "High step",
+ "about": "Bends knees and ankles further with each step, tips the feet and carries the head ahead.",
+ "situation": "sill",
+ "base": "microduck-walk v7",
+ "command": [0.2, 0, 0],
+ "edits": [
+  {"op": "pose", "joint": "neck_pitch", "add": -0.3},
+  {"op": "pose", "joint": "head_pitch", "add": 0.3},
+  {"op": "pose", "joint": "left_ankle", "add": -0.12},
+  {"op": "pose", "joint": "right_ankle", "add": 0.12},
+  {"op": "swing", "joint": "left_knee", "by": 1.6, "around": -0.3},
+  {"op": "swing", "joint": "right_knee", "by": 1.6, "around": 0.3},
+  {"op": "swing", "joint": "left_ankle", "by": 1.5, "around": -0.15},
+  {"op": "swing", "joint": "right_ankle", "by": 1.5, "around": 0.15}
+ ],
+ "made_by": "Claude Opus 5.6, try 17"
+}

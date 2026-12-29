@@ -1,0 +1,12 @@
+{
+ "format": "duck-move-recipe/1",
+ "name": "Groove walk",
+ "about": "The head follows the left knee, so it nods once per stride.",
+ "situation": "groove",
+ "base": "microduck-walk v7",
+ "command": [0.2, 0, 0.0],
+ "edits": [
+  {"op": "mix", "joint": "head_pitch", "from": "left_knee", "by": 0.9}
+ ],
+ "made_by": "Claude Opus 5.6, try 5"
+}

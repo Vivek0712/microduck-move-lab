@@ -1,0 +1,13 @@
+{
+ "format": "duck-move-recipe/1",
+ "name": "Wide walk",
+ "about": "Walks slowly with its feet much further apart, so a push from the side does not tip it over.",
+ "situation": "shove",
+ "base": "microduck-walk v7",
+ "command": [0.1, 0, 0.0],
+ "edits": [
+  {"op": "pose", "joint": "left_hip_roll", "add": 0.25},
+  {"op": "pose", "joint": "right_hip_roll", "add": -0.25}
+ ],
+ "made_by": "Claude Opus 5.6, try 26"
+}
