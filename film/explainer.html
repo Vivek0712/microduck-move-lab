@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><style>
+
+@font-face{font-family:G;src:url(../site/fonts/Gabarito.woff2);font-weight:400 900}@font-face{font-family:A;src:url(../site/fonts/AtkinsonHyperlegible-next.woff2);font-weight:200 800}
+*{box-sizing:border-box;margin:0}body{width:100vw;height:100vh;overflow:hidden;background:#FF8364;color:#17223F;font-family:A}canvas{position:absolute;inset:0;width:100%;height:100%}
+.t{position:absolute;left:5.2vmin;right:5.2vmin;top:5.4vmin}h1{font:800 10.4vmin/1 G;letter-spacing:-.015em;text-wrap:balance}.t p{font-size:4vmin;line-height:1.35;margin-top:2vmin;max-width:24em}
+.b{position:absolute;left:0;right:0;bottom:0;background:#fff;display:flex;gap:6vmin;padding:3vmin 5.2vmin;align-items:center;font-size:3.7vmin;font-weight:600}.b b{font:800 7vmin/1 G}.b div{display:flex;align-items:center;gap:1.8vmin}.b .n{margin-left:auto;font-weight:450;font-size:2.7vmin}.dot{width:3.2vmin;height:3.2vmin;border-radius:50%;border:.5vmin solid #17223F}
+body.tall h1{font-size:12.2vmin}body.tall .t{top:16vmin}body.tall .t p{font-size:5vmin}body.tall .b{flex-wrap:wrap;gap:2.4vmin 5vmin;bottom:0;padding:5vmin 5.2vmin 26vmin;font-size:4.2vmin}body.tall .b b{font-size:8vmin}body.tall .b .n{margin:0;width:100%;font-size:3.5vmin}
+.card{position:absolute;inset:0;padding:8vmin;display:flex;flex-direction:column;justify-content:center;background:#FFD02E}.card h1{font-size:12.5vmin}.card p{font-size:4.2vmin;line-height:1.4;margin-top:3.4vmin;max-width:26em}.card small{font-size:2.9vmin;line-height:1.55;margin-top:6vmin;display:block;max-width:50em}body.tall .card h1{font-size:14vmin}body.tall .card p{font-size:5.4vmin}body.tall .card small{font-size:3.7vmin}
+[hidden]{display:none!important}
+.edits{position:absolute;right:5.2vmin;top:9vmin;width:76vmin;display:grid;gap:1.3vmin}.edits div{background:#fff;border-radius:2vmin;padding:1.75vmin 2.6vmin;font-size:3.4vmin;font-weight:600;display:flex;justify-content:space-between;gap:3vmin}.edits b{font:700 3.6vmin G;white-space:nowrap}
+.app{position:absolute;right:5.2vmin;top:7vmin;height:78vmin;aspect-ratio:1120/800;border-radius:2.4vmin;border:.6vmin solid #17223F;overflow:hidden;background:#fff}.app img{width:100%;height:100%;display:block}
+body:not(.tall) .side h1{font-size:8.6vmin}body:not(.tall) .side{right:auto;width:52vmin}body:not(.tall) .side.wide{width:82vmin}
+body.tall .edits{left:5.2vmin;width:auto;top:74vmin;grid-template-columns:1fr 1fr;gap:2vmin}body.tall .edits div{font-size:3.9vmin;padding:2.6vmin 2.6vmin;gap:1vmin}body.tall .edits b{font-size:4vmin}
+body.tall .app{left:4vmin;right:4vmin;top:64vmin;height:auto}body.tall #t{top:14vmin}body.tall h1{font-size:11.4vmin}
+</style><canvas id="c"></canvas><div class="t" id="t"><h1 id="h"></h1><p id="p"></p></div><div class="edits" id="edits" hidden></div><div class="app" id="app" hidden><img id="img"></div><div class="b" id="b"></div><div class="card" id="card" hidden></div>
+<script type="module">
+import { Stage, LOOK, readDuck } from '../site/stage.js'
+const J = u => fetch('../site/' + u).then(r => r.json()), $ = i => document.getElementById(i), tall = innerHeight > innerWidth, FPS = 30; if (tall) document.body.classList.add('tall')
+const recipe = (await J('data/recipes.json'))['low-bar'], [res, bar, groove] = await Promise.all(['data/results.json', 'data/low-bar.json', 'data/groove.json'].map(J)), st = new Stage($('c'), await readDuck('../site/vendor/microduck/duck.bin'), { still: true }); st.shift = tall ? 0 : .13; st.zoom = 1.5; st.lift = tall ? .03 : -.045
+const r = res['low-bar']
+const white = '<i class="dot" style="background:#fff"></i>', yolk = '<i class="dot" style="background:#FFD02E"></i>', LIST = recipe.edits.map(e => [e.joint.replace('_pitch', '').replaceAll('_', ' ').replace(/^./, x => x.toUpperCase()), `${e.add > 0 ? '+' : ''}${e.add} rad`])
+const TAPE = [['limbo', 10, 4], ['high', 60, 2.4], ['wide', 60, 2.4], ['groove', 60, 2.4]]   // move, first frame, seconds
+const CUT = [
+  { s: 3.4, card: '<h1>How a robot duck learned to limbo without training</h1><p>Eight one-line edits, a physics test and an app.</p><small>Simulated MicroDuck</small>' },
+  { s: 4.6, look: 'low-bar', films: { walk: bar.walk }, from: 1.1, h: '1. The bar is too low', p: 'The bar is at 19 cm. The duck walks at 27 cm.', b: `<div>${white}Plain walk <b>${r.walk.passed}</b></div><div class="n">passed of 100 simulated starts</div>` },
+  { s: 6.4, color: '#B49CFF', h: '2. An LLM edits the network', p: 'Each line shifts one joint for the whole walk. The network is not trained again.', edits: true, b: '<div>Eight edits <b>1 move</b></div><div class="n">520 of roughly 200,000 numbers in the walking network change</div>' },
+  { s: 5.4, look: 'low-bar', films: { walk: bar.walk, move: bar.move }, from: 1, h: '3. Physics is the judge', p: 'White is the plain walk. Yellow has the edits.', b: `<div>${white}Plain walk <b>${r.walk.passed}</b></div><div>${yolk}Limbo walk <b>${r.move.passed}</b></div><div class="n">passed of 100 simulated starts, plain walk at its best speed</div>` },
+  { s: 11.2, color: '#37BFB0', h: '4. Teach it in Quack', p: 'Quack is the open source MicroDuck app by cagataycali. We gave its simulated duck four of our moves.', tape: true, b: '<div>Stayed up <b>4 of 4</b></div><div class="n">one 8-second rehearsal per move, on a flat floor</div>' },
+  { s: 4.2, look: 'groove', films: { move: groove.move }, from: 1.6, h: 'Next: a real duck', p: 'None of these moves has run on one yet.', b: '<div>Have a MicroDuck?</div><div>Start with the Wide walk.</div>' },
+  { s: 5, card: '<h1>Try your own edits</h1><p><b>microduck.sparrowdecider.com</b></p><small>Simulation only. Thank you to cagataycali for Quack, its physics and the first walk, microduck-walk. Idea: EDIT, Cho, Kim, Lee and Han, arXiv 2612.14417. Robot and 3D model: MicroDuck by Pollen Robotics, CC BY-NC-SA 4.0. This video is shared under the same licence. Move Lab is a separate project.</small>' }]
+$('edits').innerHTML = LIST.map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('')
+await document.fonts.load('800 40px G'); await document.fonts.load('600 40px A')
+let part = -1; const starts = CUT.map((c, i) => CUT.slice(0, i).reduce((a, b) => a + b.s, 0)); globalThis.total = Math.round(CUT.reduce((a, b) => a + b.s, 0) * FPS)
+function scene(i) {
+  const c = CUT[part = i]; $('card').hidden = !c.card; $('t').hidden = $('b').hidden = !!c.card; $('c').hidden = !c.films; $('edits').hidden = !c.edits; $('app').hidden = !c.tape
+  if (c.card) return $('card').innerHTML = c.card; document.body.style.background = c.color ?? LOOK[c.look][0]; $('h').textContent = c.h; $('p').textContent = c.p; $('b').innerHTML = c.b; $('t').className = 't' + (c.tape ? ' side' : c.edits ? ' side wide' : '')
+  if (c.films) { st.set(c.look, c.films); for (const k of ['walk', 'move']) st.ducks[k].root.visible = !!c.films[k]; st.playing = false; st.time = c.from; for (let k = 0; k < 60; k++) st.frame(.05) }
+}
+globalThis.show = async n => {
+  const t = n / FPS, i = starts.findLastIndex(x => x <= t + 1e-6), u = t - starts[i], c = CUT[i]; if (i !== part) scene(i)
+  if (c.films) { st.time = Math.min(st.length - .05, c.from + u); st.frame(1 / FPS) }
+  if (c.edits) [...$('edits').children].forEach((e, k) => { const v = Math.max(0, Math.min(1, (u - .5 - k * .42) / .25)); e.style.opacity = v; e.style.transform = `translateY(${(1 - v) * 2}vmin)` })
+  if (c.tape) { let v = u, k = 0; while (k < TAPE.length - 1 && v >= TAPE[k][2] - 1e-6) v -= TAPE[k++][2]; const [name, first] = TAPE[k]; $('img').src = `build/quack/${name}-${String(Math.min(179, first + Math.round(v * FPS))).padStart(3, '0')}.jpg`; await $('img').decode() }
+}
+await show(0); globalThis.ready = true
+</script>

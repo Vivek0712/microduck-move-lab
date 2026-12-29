@@ -7,3 +7,4 @@ infra/build/
 .quack/
 infra/build-hf/
 .quack-data/
+film/build/

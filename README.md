@@ -32,7 +32,7 @@ The idea is from the paper [Large Language Models Can Edit Robot Policies in Wei
 | `mix` | ties one joint to another | adds one output row to another |
 | `sense` | rescales or shifts what the network feels | one input column of the first layer |
 
-These edits shift or rescale what the network takes in and gives out. A whole move changes 129 to 1,153 of roughly 200,000 numbers.
+These edits shift or rescale what the network takes in and gives out. A whole move changes 129 to 1,153 of the roughly 200,000 numbers in the walking network. The file holds four more networks of that size, and no edit touches those.
 
 An LLM proposes a recipe, reads what ten simulated starts did, and tries again, at most 60 times. The finished move is frozen and scored once on starts it has never seen.
 
@@ -54,6 +54,8 @@ export QUACK_REPO=$PWD/.quack
 The result has the usual MicroDuck shape (65 inputs, 15 outputs, memory in and out), so it loads wherever microduck-walk v7 does. Read "On a real duck" on the site before you try one, and never load Rewired knee or Trusted hip on a healthy duck: they would cause the fault they are made for.
 
 ## Tested in Quack's dashboard
+
+[![Watch the 40 second film: from a bar that is too low to Quack's dashboard](docs/img/quack-film.jpg)](https://microduck.sparrowdecider.com/media/quack-16x9.mp4)
 
 ![Limbo walk, High step, Wide walk and Groove walk running from the Teach panel of Quack's dashboard](docs/img/quack-teach.jpg)
 
@@ -91,7 +93,7 @@ The ramp in the lab is unsolved. We tried 31 edits and none passed.
 |---|---|
 | `lab/` | recipes, the weight editor, the situations, the local server, tests, and a journal of every try |
 | `site/` | the page, the blog and the MicroDuck 3D model |
-| `film/` | makes the videos from the same recordings |
+| `film/` | makes the videos from the same recordings. `film/quack.mjs` films the moves in Quack |
 | `docs/` | benchmarks, and the rules written before each scored run |
 | `infra/` | what runs microduck.sparrowdecider.com |
 
