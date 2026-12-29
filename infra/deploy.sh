@@ -15,4 +15,4 @@ if [ "${1:-all}" = all ]; then
 fi
 out() { aws cloudformation describe-stacks --stack-name $STACK --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
 aws s3 sync site "s3://$(out Bucket)" --delete --exclude ".DS_Store" --cache-control "public, max-age=300" --only-show-errors
-aws cloudfront create-invalidation --distribution-id "$(out Web)" --paths "/*" --query Invalidation.Status --output text
+echo "online: https://microduck.sparrowdecider.com"
