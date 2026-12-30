@@ -8,3 +8,4 @@ infra/build/
 infra/build-hf/
 .quack-data/
 film/build/
+infra/build-pages/

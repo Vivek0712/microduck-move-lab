@@ -2,7 +2,7 @@
 
 **Give a simulated MicroDuck a new move with a few one-line edits to the weights of its walking policy. No retraining.**
 
-[Open the lab](https://microduck.sparrowdecider.com) | [Read the story](https://microduck.sparrowdecider.com/blog/) | [Benchmarks](docs/BENCHMARKS.md) | [Credits](CREDITS.md)
+[Open the lab](https://vivek0712.github.io/microduck-move-lab) | [Read the story](https://vivek0712.github.io/microduck-move-lab/blog/) | [Benchmarks](docs/BENCHMARKS.md) | [Credits](CREDITS.md)
 
 | | |
 |---|---|
@@ -59,7 +59,7 @@ The four moves for a healthy duck are on Hugging Face: [sparrow-decider/microduc
 
 ## Tested in Quack's dashboard
 
-[![Watch the 38 second film: MicroDuck meets a bar, gets eight weight edits and limbos](docs/img/quack-film.jpg)](https://microduck.sparrowdecider.com/media/quack-16x9.mp4)
+[![Watch the 38 second film: MicroDuck meets a bar, gets eight weight edits and limbos](docs/img/quack-film.jpg)](https://vivek0712.github.io/microduck-move-lab/media/quack-16x9.mp4)
 
 ![Limbo walk, High step, Wide walk and Groove walk running from the Teach panel of Quack's dashboard](docs/img/quack-teach.jpg)
 
