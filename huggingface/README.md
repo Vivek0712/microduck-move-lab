@@ -52,7 +52,7 @@ Rewired knee and Trusted hip are only for a duck with exactly that fault. On a h
 
 Limbo walk, High step, Wide walk and Groove walk were also taught to the simulated duck in [Quack](https://github.com/cagataycali/quack-the-microduck)'s dashboard. Each stayed up in one 8-second rehearsal. That uses the same physics, so it says nothing about a real duck.
 
-Try the moves in a browser: [microduck.sparrowdecider.com](https://microduck.sparrowdecider.com)
+Try the moves in a browser: [Move Lab](https://vivek0712.github.io/microduck-move-lab/)
 
 ## Credits
 
